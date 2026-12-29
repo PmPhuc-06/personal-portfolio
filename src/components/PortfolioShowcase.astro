@@ -1,0 +1,391 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { portfolioData } from '../data/portfolio.ts';
+
+const featuredProjects = portfolioData.projects.filter((project) => project.featured);
+const { publications, experience, skillGroups, profile } = portfolioData;
+
+const tabs = [
+  { id: 'projects', label: 'Projects' },
+  { id: 'research', label: 'Research' },
+  { id: 'journey', label: 'Journey & Stack' },
+];
+
+const stackPillStyles: Record<string, string> = {
+  aqua: 'border-[#498c96]/28 bg-[#edf7fa] text-[#0F172A] dark:border-[#76c2bd]/30 dark:bg-[#76c2bd]/12 dark:text-[#cbeff0]',
+  teal: 'border-emerald-700/25 bg-[#cbeff0]/70 text-[#0F172A] dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-200',
+  slate: 'border-indigo-500/25 bg-indigo-50/80 text-[#0F172A] dark:border-indigo-400/25 dark:bg-indigo-400/10 dark:text-indigo-200',
+};
+---
+
+<section
+  id="projects"
+  data-nav-section="projects"
+  aria-labelledby="showcase-heading"
+  class="scroll-mt-24 py-10 sm:py-16"
+>
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="min-w-0">
+      <p class="font-mono text-xs font-medium uppercase tracking-wider text-accent-blue">
+        Portfolio &amp; Research
+      </p>
+      <h2
+        id="showcase-heading"
+        class="mt-1 font-semibold tracking-tight text-text-primary"
+        style="font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.18;"
+      >
+        Selected Work &amp; Stack
+      </h2>
+    </div>
+
+    <!-- 3-Tab Pill Switcher (All tabs >= 44x44px, full ARIA tablist) -->
+    <div
+      role="tablist"
+      aria-label="Portfolio showcase sections"
+      data-showcase-tablist
+      class="relative grid w-full max-w-md grid-cols-3 items-stretch rounded-full border border-[#498c96]/25 bg-white/85 p-1 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-[#121215]/90"
+    >
+      <span
+        data-tab-indicator
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-accent shadow-xs transition-transform duration-300 ease-out"
+        style="width: calc((100% - 0.5rem) / 3); transform: translate3d(0%, 0, 0);"
+      ></span>
+
+      {tabs.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${tab.id}`}
+          data-showcase-tab={tab.id}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`panel-${tab.id}`}
+          class:list={[
+            'relative z-10 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-2 py-1.5 text-center text-xs font-semibold leading-tight transition-colors duration-200 sm:px-3.5 sm:text-sm',
+            idx === 0 ? 'text-accent-fg' : 'text-text-secondary hover:text-text-primary',
+          ]}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- TAB PANEL 1: PROJECTS (Default Open) -->
+  <div
+    id="panel-projects"
+    role="tabpanel"
+    aria-labelledby="tab-projects"
+    data-showcase-panel="projects"
+    class="mt-7"
+  >
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {featuredProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </div>
+
+  <!-- TAB PANEL 2: RESEARCH (ICIIT 2027) -->
+  <div
+    id="panel-research"
+    role="tabpanel"
+    aria-labelledby="tab-research"
+    data-showcase-panel="research"
+    hidden
+    class="mt-7"
+  >
+    {publications.map((pub) => (
+      <article class="glass-card topo-surface relative min-w-0 overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold text-accent-fg break-words">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
+              <span>{pub.statusBadge}</span>
+            </span>
+            <span class="rounded-full border border-[#498c96]/25 bg-[#edf7fa]/85 px-3 py-1 font-mono text-xs font-medium text-text-primary dark:border-white/10 dark:bg-white/[0.06]">
+              {pub.role}
+            </span>
+          </div>
+          <span class="font-mono text-xs text-text-secondary">Academic Diagnostic Study</span>
+        </div>
+
+        <h3 class="mt-5 max-w-[58ch] min-w-0 text-lg font-semibold leading-snug tracking-tight text-text-primary break-words [overflow-wrap:anywhere] sm:text-xl">
+          {pub.title}
+        </h3>
+
+        <p class="mt-3 text-sm leading-relaxed text-text-secondary break-words sm:text-base">
+          {pub.authors.map((author, index) => (
+            <>
+              {index > 0 && ', '}
+              {author.isOwner ? (
+                <strong class="font-semibold text-text-primary underline decoration-[#76c2bd] decoration-2 underline-offset-4">
+                  {author.name}
+                </strong>
+              ) : (
+                <span>{author.name}</span>
+              )}
+            </>
+          ))}
+        </p>
+
+        <p class="mt-2 font-mono text-xs leading-relaxed text-text-secondary break-words sm:text-sm">
+          {pub.venue}, {pub.locationAndDate}
+        </p>
+
+        <p class="mt-4 max-w-[66ch] text-sm leading-relaxed text-text-secondary break-words sm:text-base">
+          {pub.summary}
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl border border-[#498c96]/20 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-text-secondary">Domain</p>
+            <p class="mt-1 text-sm font-semibold text-text-primary">Vietnamese Audit Opinions</p>
+          </div>
+          <div class="rounded-2xl border border-[#498c96]/20 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-text-secondary">Methodology</p>
+            <p class="mt-1 text-sm font-semibold text-text-primary">Source-Bounded Evaluation</p>
+          </div>
+          <div class="rounded-2xl border border-[#498c96]/20 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-text-secondary">Companion System</p>
+            <p class="mt-1 text-sm font-semibold text-text-primary">AuditBERT-VN (3,203 samples)</p>
+          </div>
+        </div>
+
+        {pub.relatedProject && (
+          <div class="mt-6">
+            <a
+              href={pub.relatedProject.href}
+              class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-xs font-semibold text-accent-fg transition-colors duration-200 hover:bg-accent-hover"
+            >
+              <span class="min-w-0 break-words">{pub.relatedProject.label}</span>
+              <span aria-hidden="true" class="shrink-0">→</span>
+            </a>
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <!-- TAB PANEL 3: JOURNEY & STACK -->
+  <div
+    id="panel-journey"
+    role="tabpanel"
+    aria-labelledby="tab-journey"
+    data-showcase-panel="journey"
+    hidden
+    class="mt-7"
+  >
+    <div class="glass-card topo-surface rounded-3xl p-5 sm:p-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Left Column: Concise Bio (<= 3 sentences) + Milestones -->
+        <div class="min-w-0 lg:col-span-6">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">
+            Education &amp; Experience
+          </p>
+          <div class="mt-3 space-y-2 text-sm leading-relaxed text-text-secondary">
+            {profile.about.slice(0, 3).map((sentence) => (
+              <p class="break-words">{sentence}</p>
+            ))}
+          </div>
+
+          <ol class="mt-6 space-y-3.5">
+            {experience.map((item) => (
+              <li class="min-w-0 rounded-2xl border border-[#498c96]/20 bg-white/75 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="min-w-0 text-sm font-semibold text-text-primary break-words sm:text-base">
+                    {item.role}
+                  </h3>
+                  <span class="shrink-0 rounded-full bg-[#cbeff0]/70 px-2.5 py-0.5 font-mono text-[11px] font-medium text-text-primary dark:bg-white/[0.07]">
+                    {item.period}
+                  </span>
+                </div>
+                <p class="mt-1 font-mono text-xs text-text-secondary break-words">
+                  {item.organization} · {item.type}
+                </p>
+                <p class="mt-2 text-xs leading-relaxed text-text-secondary break-words sm:text-sm">
+                  {item.summary}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <!-- Right Column: 3 Core Tech Stack Pill Groups (Zero percentage bars) -->
+        <div class="min-w-0 lg:col-span-6">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">
+            Core Tech Stack
+          </p>
+          <div class="mt-3 space-y-4">
+            {skillGroups.map((group) => (
+              <div class="min-w-0 rounded-2xl border border-[#498c96]/20 bg-white/75 p-4 sm:p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-text-primary">
+                  {group.category}
+                </h3>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {group.items.map((item) => (
+                    <li
+                      class:list={[
+                        'rounded-full border px-3 py-1 font-mono text-xs font-medium',
+                        stackPillStyles[group.accentTone] ?? stackPillStyles.aqua,
+                      ]}
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ShowcaseWindow = typeof window & {
+    __pmphucShowcaseCleanup?: () => void;
+    __pmphucShowcaseSwapBound?: boolean;
+    __pmphucActivateTab?: (tabId: string, scrollIntoView?: boolean) => void;
+  };
+
+  const initShowcaseTabs = (): void => {
+    const win = window as ShowcaseWindow;
+    const tablist = document.querySelector<HTMLElement>('[data-showcase-tablist]');
+    if (!tablist) {
+      win.__pmphucActivateTab = undefined;
+      return;
+    }
+    if (tablist.dataset.tabsBound === 'true') return;
+    win.__pmphucShowcaseCleanup?.();
+    tablist.dataset.tabsBound = 'true';
+
+    const indicator = tablist.querySelector<HTMLElement>('[data-tab-indicator]');
+    const tabButtons = Array.from(tablist.querySelectorAll<HTMLButtonElement>('[data-showcase-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-showcase-panel]'));
+    if (tabButtons.length === 0) return;
+
+    let activeTabId = 'projects';
+
+    const syncIndicator = (targetIndex: number): void => {
+      if (!indicator || targetIndex < 0) return;
+      indicator.style.transform = `translate3d(${targetIndex * 100}%, 0, 0)`;
+    };
+
+    const activateTab = (nextId: string, scrollIntoView = false, focusTab = false): void => {
+      const targetBtn =
+        tabButtons.find((btn) => btn.dataset.showcaseTab === nextId) ?? tabButtons[0];
+      if (!targetBtn) return;
+
+      const resolvedId = targetBtn.dataset.showcaseTab ?? 'projects';
+      activeTabId = resolvedId;
+
+      tabButtons.forEach((btn) => {
+        const selected = btn === targetBtn;
+        btn.setAttribute('aria-selected', String(selected));
+        if (selected) {
+          btn.classList.add('text-accent-fg');
+          btn.classList.remove('text-text-secondary', 'hover:text-text-primary');
+        } else {
+          btn.classList.remove('text-accent-fg');
+          btn.classList.add('text-text-secondary', 'hover:text-text-primary');
+        }
+      });
+
+      panels.forEach((panel) => {
+        const match = panel.dataset.showcasePanel === resolvedId;
+        if (match) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', '');
+        }
+      });
+
+      const targetIndex = tabButtons.indexOf(targetBtn);
+      syncIndicator(targetIndex);
+
+      if (focusTab) {
+        targetBtn.focus();
+      }
+
+      if (scrollIntoView) {
+        const section = document.getElementById('projects');
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        section?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+
+    win.__pmphucActivateTab = (tabId: string, scroll = false) => activateTab(tabId, scroll, false);
+
+    // Handle deep-link URL hashes (#research, #experience, #journey, #stack)
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'research' || hash === 'experience') {
+      activateTab('research', true, false);
+    } else if (hash === 'journey' || hash === 'stack') {
+      activateTab('journey', true, false);
+    } else {
+      activateTab('projects', false, false);
+    }
+
+    const onTabClick = (event: Event): void => {
+      const btn = event.currentTarget as HTMLButtonElement;
+      const id = btn.dataset.showcaseTab;
+      if (id) activateTab(id, false, false);
+    };
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      const currentIndex = tabButtons.findIndex((btn) => btn.dataset.showcaseTab === activeTabId);
+      if (currentIndex === -1) return;
+
+      let nextIndex = -1;
+      if (event.key === 'ArrowRight') {
+        nextIndex = (currentIndex + 1) % tabButtons.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = tabButtons.length - 1;
+      }
+
+      if (nextIndex !== -1) {
+        event.preventDefault();
+        const nextId = tabButtons[nextIndex]?.dataset.showcaseTab;
+        if (nextId) activateTab(nextId, false, true);
+      }
+    };
+
+    const onCustomActivate = (event: Event): void => {
+      const detail = (event as CustomEvent<{ tabId?: string; scroll?: boolean }>).detail;
+      if (detail?.tabId) {
+        activateTab(detail.tabId, Boolean(detail.scroll), false);
+      }
+    };
+
+    const onResize = (): void => {
+      const activeIndex = tabButtons.findIndex((btn) => btn.dataset.showcaseTab === activeTabId);
+      if (activeIndex !== -1) syncIndicator(activeIndex);
+    };
+
+    tabButtons.forEach((btn) => btn.addEventListener('click', onTabClick));
+    tablist.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pmphuc:activate-tab', onCustomActivate);
+    window.addEventListener('resize', onResize, { passive: true });
+
+    win.__pmphucShowcaseCleanup = () => {
+      tabButtons.forEach((btn) => btn.removeEventListener('click', onTabClick));
+      tablist.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pmphuc:activate-tab', onCustomActivate);
+      window.removeEventListener('resize', onResize);
+    };
+  };
+
+  const win = window as ShowcaseWindow;
+  if (!win.__pmphucShowcaseSwapBound) {
+    win.__pmphucShowcaseSwapBound = true;
+    document.addEventListener('astro:page-load', initShowcaseTabs);
+    document.addEventListener('astro:after-swap', initShowcaseTabs);
+  }
+  initShowcaseTabs();
+</script>

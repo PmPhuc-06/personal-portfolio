@@ -1,4 +1,5 @@
 ---
+import ProjectBanner from './ProjectBanner.astro';
 import type { Project } from '../data/portfolio.ts';
 
 interface Props {
@@ -9,40 +10,46 @@ const { project } = Astro.props;
 const visibleTags = project.tags.slice(0, 3);
 ---
 
-<article class="group relative flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-bg-surface p-5 transition-colors duration-200 hover:border-zinc-300 sm:p-6 dark:border-white/10 dark:hover:border-white/20">
+<article class="glass-card group flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl transition-transform duration-200 hover:-translate-y-0.5">
   <div class="min-w-0">
-    <div class="flex items-center justify-between gap-2 font-mono text-xs text-text-secondary">
-      <span class="min-w-0 break-words">{project.category}</span>
-      <span class="shrink-0">{project.year}</span>
+    <div class="relative">
+      <ProjectBanner slug={project.slug} />
+      <span class="absolute top-3 left-3 rounded-full border border-white/20 bg-[#09090B]/70 px-2.5 py-1 font-mono text-[11px] font-medium text-[#edf7fa] backdrop-blur-md">
+        {project.category}
+      </span>
     </div>
 
-    <h3 class="mt-2">
-      <a
-        href={`/projects/${project.slug}`}
-        class="inline-flex min-h-11 min-w-11 items-center text-lg font-semibold tracking-tight text-text-primary [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
-      >
-        <span class="min-w-0 [overflow-wrap:anywhere]">{project.title}</span>
-      </a>
-    </h3>
+    <div class="min-w-0 p-5 sm:p-6 sm:pb-4">
+      <div class="flex items-baseline justify-between gap-2">
+        <h3 class="min-w-0 text-lg font-semibold tracking-tight text-text-primary [overflow-wrap:anywhere]">
+          {project.title}
+        </h3>
+        <span class="shrink-0 font-mono text-xs text-text-secondary">{project.year}</span>
+      </div>
 
-    <p class="mt-1.5 text-sm leading-relaxed text-text-secondary break-words">
-      {project.tagline}
-    </p>
+      <p class="mt-2 text-sm leading-relaxed text-text-secondary break-words">
+        {project.shortSummary}
+      </p>
 
-    <ul class="mt-4 flex flex-wrap gap-2" aria-label={`Technologies used in ${project.title}`}>
-      {visibleTags.map((tag) => (
-        <li class="rounded-full border border-zinc-200 bg-bg-muted px-2.5 py-1 font-mono text-xs text-text-secondary dark:border-white/10">
-          {tag}
-        </li>
-      ))}
-    </ul>
+      <ul class="mt-4 flex flex-wrap gap-1.5" aria-label={`Core technologies in ${project.title}`}>
+        {visibleTags.map((tag) => (
+          <li class="rounded-full border border-[#498c96]/22 bg-[#edf7fa]/90 px-2.5 py-1 font-mono text-xs font-medium text-text-primary dark:border-white/10 dark:bg-white/[0.06]">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-4 dark:border-white/10">
-    <span class="inline-flex items-center gap-1 font-mono text-xs font-medium text-text-primary group-hover:underline">
-      <span>Case study</span>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#498c96]/18 px-5 py-3.5 sm:px-6 dark:border-white/10">
+    <a
+      href={`/projects/${project.slug}`}
+      class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 font-mono text-xs font-semibold text-accent-fg transition-colors duration-200 hover:bg-accent-hover"
+    >
+      <span>Details</span>
+      <span class="sr-only"> for {project.title}</span>
       <span aria-hidden="true">→</span>
-    </span>
+    </a>
 
     {project.links.isRepoPublic ? (
       <a
@@ -50,13 +57,13 @@ const visibleTags = project.tags.slice(0, 3);
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`GitHub repository for ${project.title}`}
-        class="relative z-10 inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-bg-primary px-3 font-mono text-xs font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[#498c96]/25 bg-white/80 px-3.5 py-2 font-mono text-xs font-medium text-text-primary transition-colors duration-200 hover:bg-aqua-100/75 dark:border-white/12 dark:bg-white/[0.05] dark:hover:bg-white/10"
       >
         <span>GitHub</span>
         <span aria-hidden="true">↗</span>
       </a>
     ) : (
-      <span class="inline-flex min-h-11 items-center rounded-lg border border-zinc-200 bg-bg-muted px-3 font-mono text-xs text-text-secondary dark:border-white/10">
+      <span class="inline-flex min-h-11 items-center rounded-full border border-[#498c96]/20 bg-[#edf7fa]/75 px-3.5 font-mono text-xs text-text-secondary dark:border-white/10 dark:bg-white/[0.04]">
         Private repo
       </span>
     )}

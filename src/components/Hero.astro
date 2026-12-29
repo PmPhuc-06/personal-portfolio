@@ -5,37 +5,276 @@ const hero = getActiveHero();
 const { profile } = portfolioData;
 ---
 
-<section aria-labelledby="hero-heading" class="py-14 sm:py-20 lg:py-24">
-  <div class="inline-flex max-w-full items-center gap-2 rounded-full border border-zinc-200 bg-bg-surface px-3 py-1.5 font-mono text-xs text-text-secondary dark:border-white/10">
-    <span class="h-2 w-2 shrink-0 rounded-full bg-accent-blue" aria-hidden="true"></span>
-    <span class="min-w-0 break-words">{profile.availability}</span>
-  </div>
+<section
+  id="home"
+  data-nav-section="home"
+  aria-labelledby="hero-heading"
+  class="scroll-mt-24 pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-16"
+>
+  <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+    <!-- Left Column: Sharp, low-text value proposition -->
+    <div class="min-w-0 lg:col-span-7">
+      <div class="inline-flex min-h-8 max-w-full items-center gap-2.5 rounded-full border border-[#498c96]/25 bg-white/88 px-3.5 py-1 font-mono text-xs leading-none font-medium text-text-primary shadow-xs dark:border-[#76c2bd]/25 dark:bg-white/[0.06]">
+        <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#1B6B78] shadow-[0_0_8px_rgba(118,194,189,0.85)] dark:bg-[#76c2bd]"></span>
+        </span>
+        <span class="min-w-0 break-words">{profile.heroBadge}</span>
+      </div>
 
-  <h1
-    id="hero-heading"
-    class="mt-6 max-w-[18ch] font-semibold tracking-tight text-text-primary [overflow-wrap:anywhere]"
-    style="font-size: clamp(1.875rem, 5vw, 3.35rem); line-height: 1.08;"
-  >
-    {hero.headline}
-  </h1>
+      <h1
+        id="hero-heading"
+        class="mt-5 font-bold tracking-tight text-text-primary [overflow-wrap:anywhere]"
+        style="font-size: clamp(2.25rem, 5.4vw, 3.85rem); line-height: 1.06;"
+      >
+        <span>{hero.headlinePrefix} </span>
+        <span class="bg-gradient-to-r from-[#1B6B78] via-[#498c96] to-[#2c8c85] bg-clip-text text-transparent dark:from-[#cbeff0] dark:via-[#76c2bd] dark:to-[#a2e0d7]">
+          {hero.headlineHighlight}
+        </span>
+      </h1>
 
-  <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-text-secondary sm:text-lg [overflow-wrap:anywhere]">
-    {hero.subheadline}
-  </p>
+      <p class="mt-4 max-w-[52ch] text-base leading-relaxed text-text-secondary sm:text-lg [overflow-wrap:anywhere]">
+        {hero.subheadline}
+      </p>
 
-  <div class="mt-8 flex flex-wrap items-center gap-3">
-    <a
-      href={profile.cta.primaryHref}
-      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
-    >
-      {profile.cta.primaryLabel}
-    </a>
-    <a
-      href={profile.cta.secondaryHref}
-      download
-      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-zinc-200 bg-bg-surface px-5 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
-    >
-      {profile.cta.secondaryLabel}
-    </a>
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href={profile.cta.primaryHref}
+          class="inline-flex h-11 min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm leading-none font-semibold text-accent-fg shadow-[0_8px_22px_rgba(27,107,120,0.24)] transition-colors duration-200 hover:bg-accent-hover dark:shadow-[0_8px_24px_rgba(118,194,189,0.2)]"
+        >
+          <span>{profile.cta.primaryLabel}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href={profile.cta.secondaryHref}
+          download
+          class="glass-card inline-flex h-11 min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-6 text-sm leading-none font-semibold text-text-primary transition-colors duration-200 hover:bg-aqua-100/75 dark:hover:bg-white/[0.09]"
+        >
+          <span>{profile.cta.secondaryLabel}</span>
+          <span aria-hidden="true" class="font-mono text-xs leading-none text-text-secondary">PDF</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column: Spotlight Alter-Ego Portrait Stage -->
+    <div class="min-w-0 lg:col-span-5">
+      <div class="relative mx-auto w-full max-w-[340px] sm:max-w-[370px] sm:px-3">
+        <div
+          data-testid="hero-spotlight"
+          data-spotlight-stage
+          data-cyber-active="false"
+          data-pointer-active="false"
+          class="spotlight-stage relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[#498c96]/35 bg-[#09131c] shadow-[0_18px_46px_rgba(27,107,120,0.18)] dark:border-[#76c2bd]/35 dark:shadow-[0_22px_54px_rgba(0,0,0,0.65)]"
+        >
+          <!-- Bottom layer: Cyber-AI Night Alter-Ego -->
+          <picture class="pointer-events-none absolute inset-0 block h-full w-full select-none">
+            <source
+              type="image/webp"
+              srcset="/images/avatar-alter-480.webp 480w, /images/avatar-alter-800.webp 800w"
+              sizes="(max-width: 768px) 260px, 380px"
+            />
+            <img
+              src="/images/avatar-alter.webp"
+              alt=""
+              aria-hidden="true"
+              width="800"
+              height="1200"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
+              class="h-full w-full object-cover object-top"
+            />
+          </picture>
+
+          <!-- Top layer: Daylight Portrait masked by radial spotlight -->
+          <picture
+            data-spotlight-day
+            class="spotlight-day-layer pointer-events-none absolute inset-0 z-10 block h-full w-full select-none"
+          >
+            <source
+              type="image/webp"
+              srcset="/images/avatar-phuc-480.webp 480w, /images/avatar-phuc-800.webp 800w"
+              sizes="(max-width: 768px) 260px, 380px"
+            />
+            <img
+              src="/images/avatar-phuc.jpg"
+              alt="Phạm Minh Phúc — Applied NLP, Python Backends, and Information Security"
+              width="800"
+              height="1200"
+              fetchpriority="high"
+              decoding="async"
+              class="h-full w-full object-cover object-top"
+            />
+          </picture>
+
+          <!-- Cyan Spotlight Ring & Cyber Frame Overlay -->
+          <div
+            aria-hidden="true"
+            class="spotlight-ring pointer-events-none absolute inset-0 z-20 rounded-3xl ring-1 ring-inset ring-[#76c2bd]/55"
+          ></div>
+
+          <!-- Top-right HUD Status Label (avoids top-left floating badge on desktop) -->
+          <div
+            data-spotlight-hud
+            class="pointer-events-none absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-[#76c2bd]/55 bg-[#09090B]/82 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wider text-[#a2e0d7] opacity-0 backdrop-blur-md transition-opacity duration-200"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-[#76c2bd]" aria-hidden="true"></span>
+            <span>CYBER_AI // ACTIVE</span>
+          </div>
+
+          <!-- Accessible Touch & Keyboard Cyber Scan Toggle (>= 44x44px) -->
+          <button
+            type="button"
+            data-testid="cyber-scan-toggle"
+            data-cyber-scan-toggle
+            aria-pressed="false"
+            aria-label="Cyber Scan — toggle Cyber-AI portrait"
+            class="absolute right-3 bottom-3 z-30 inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[#76c2bd]/55 bg-[#09090B]/82 px-3.5 py-2 font-mono text-xs font-medium text-[#edf7fa] shadow-md backdrop-blur-md transition-colors duration-200 hover:border-[#a2e0d7] hover:bg-[#112329]/90 focus-visible:outline-2 focus-visible:outline-[#76c2bd]"
+          >
+            <svg
+              class="h-3.5 w-3.5 shrink-0 text-[#76c2bd]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Cyber Scan</span>
+          </button>
+        </div>
+
+        <!-- Desktop/Tablet Floating Glass Mini-Badges (> 640px) -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none hidden sm:block"
+        >
+          <div class="glass-card absolute top-6 -left-2 z-30 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-text-primary">
+            <span class="h-2 w-2 rounded-full bg-[#1B6B78] dark:bg-[#76c2bd]"></span>
+            <span>{profile.heroFloatingBadges[0]}</span>
+          </div>
+          <div class="glass-card absolute top-1/2 -right-2 z-30 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-text-primary">
+            <span class="h-2 w-2 rounded-full bg-indigo-500 dark:bg-indigo-400"></span>
+            <span>{profile.heroFloatingBadges[1]}</span>
+          </div>
+          <div class="glass-card absolute bottom-16 -left-2 z-30 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-text-primary">
+            <span class="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+            <span>{profile.heroFloatingBadges[2]}</span>
+          </div>
+        </div>
+
+        <!-- Mobile Pill Row (<= 640px: never overflows horizontally) -->
+        <ul
+          aria-label="Key highlights"
+          class="mt-3.5 flex flex-wrap items-center justify-center gap-2 sm:hidden"
+        >
+          {profile.heroFloatingBadges.map((badge) => (
+            <li class="glass-card inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium text-text-primary break-words">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B6B78] dark:bg-[#76c2bd]" aria-hidden="true"></span>
+              <span class="min-w-0 break-words">{badge}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  type SpotlightWindow = typeof window & {
+    __pmphucSpotlightCleanup?: () => void;
+    __pmphucSpotlightSwapBound?: boolean;
+  };
+
+  const initHeroSpotlight = (): void => {
+    const win = window as SpotlightWindow;
+    const stage = document.querySelector<HTMLElement>('[data-spotlight-stage]');
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-cyber-scan-toggle]');
+    const hud = stage?.querySelector<HTMLElement>('[data-spotlight-hud]');
+    if (!stage || !toggleBtn || stage.dataset.spotlightBound === 'true') return;
+    win.__pmphucSpotlightCleanup?.();
+    stage.dataset.spotlightBound = 'true';
+
+    let rafId = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let isPointerInside = false;
+    let isCyberPinned = stage.dataset.cyberActive === 'true';
+
+    const syncHudVisibility = (): void => {
+      const showHud = isCyberPinned || isPointerInside;
+      stage.dataset.pointerActive = isPointerInside ? 'true' : 'false';
+      if (hud) {
+        hud.classList.toggle('opacity-100', showHud);
+        hud.classList.toggle('opacity-0', !showHud);
+      }
+    };
+
+    const applyMaskCoords = (): void => {
+      rafId = 0;
+      stage.style.setProperty('--mx', `${Math.round(pointerX)}px`);
+      stage.style.setProperty('--my', `${Math.round(pointerY)}px`);
+      stage.style.setProperty('--r', isPointerInside ? '118px' : '0px');
+    };
+
+    const scheduleMaskUpdate = (clientX: number, clientY: number): void => {
+      const rect = stage.getBoundingClientRect();
+      pointerX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      pointerY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyMaskCoords);
+      }
+    };
+
+    const onPointerMove = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
+      isPointerInside = true;
+      syncHudVisibility();
+      scheduleMaskUpdate(event.clientX, event.clientY);
+    };
+
+    const onPointerLeave = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
+      isPointerInside = false;
+      syncHudVisibility();
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      stage.style.setProperty('--r', '0px');
+    };
+
+    const onToggleClick = (): void => {
+      isCyberPinned = !isCyberPinned;
+      stage.dataset.cyberActive = isCyberPinned ? 'true' : 'false';
+      toggleBtn.setAttribute('aria-pressed', String(isCyberPinned));
+      syncHudVisibility();
+    };
+
+    stage.addEventListener('pointermove', onPointerMove);
+    stage.addEventListener('pointerleave', onPointerLeave);
+    toggleBtn.addEventListener('click', onToggleClick);
+    syncHudVisibility();
+
+    win.__pmphucSpotlightCleanup = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerleave', onPointerLeave);
+      toggleBtn.removeEventListener('click', onToggleClick);
+    };
+  };
+
+  const win = window as SpotlightWindow;
+  if (!win.__pmphucSpotlightSwapBound) {
+    win.__pmphucSpotlightSwapBound = true;
+    document.addEventListener('astro:page-load', initHeroSpotlight);
+    document.addEventListener('astro:after-swap', initHeroSpotlight);
+  }
+  initHeroSpotlight();
+</script>

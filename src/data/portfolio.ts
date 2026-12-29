@@ -1,6 +1,8 @@
 export type HeroPresetKey = 'systems' | 'mlNlp';
 
 export interface HeroPreset {
+  headlinePrefix: string;
+  headlineHighlight: string;
   headline: string;
   subheadline: string;
 }
@@ -13,6 +15,7 @@ export interface SocialLink {
 
 export interface SkillGroup {
   category: string;
+  accentTone: 'aqua' | 'teal' | 'slate';
   items: string[];
 }
 
@@ -38,6 +41,7 @@ export interface ProjectRelatedResearch {
 export interface Project {
   slug: string;
   title: string;
+  shortSummary: string;
   tagline: string;
   category: string;
   year: string;
@@ -74,7 +78,7 @@ export interface ExperienceItem {
   role: string;
   organization: string;
   period: string;
-  type: 'Research' | 'Engineering' | 'Security';
+  type: 'Research' | 'Engineering' | 'Security' | 'Education';
   summary: string;
   highlights: string[];
 }
@@ -84,6 +88,8 @@ export interface PortfolioData {
     name: string;
     shortName: string;
     role: string;
+    heroBadge: string;
+    heroFloatingBadges: string[];
     location: string;
     availability: string;
     email: string;
@@ -117,8 +123,14 @@ export interface PortfolioData {
 export const portfolioData: PortfolioData = {
   profile: {
     name: 'Phạm Minh Phúc',
-    shortName: 'Phúc',
+    shortName: 'Minh Phúc',
     role: 'Applied NLP · Python Backends · Information Security',
+    heroBadge: 'AI · Security · Backend',
+    heroFloatingBadges: [
+      'ICIIT 2027 · Under Review',
+      'AuditBERT-VN · 3,203 samples',
+      'CEHv13 · 11 Recon Modules',
+    ],
     location: 'Vietnam',
     availability: 'Open to internships & research collaborations',
     email: 'phucphamk6@gmail.com',
@@ -128,24 +140,30 @@ export const portfolioData: PortfolioData = {
     activeHeroPreset: 'systems',
     heroPresets: {
       systems: {
-        headline: 'From research question to working systems.',
-        subheadline: "I'm Phúc — Applied NLP, secure backends, and tools you can run.",
+        headlinePrefix: 'Research. Secure.',
+        headlineHighlight: 'Ship.',
+        headline: 'Research. Secure. Ship.',
+        subheadline:
+          "I'm Minh Phúc — building applied NLP models, secure Python backends, and reproducible tools.",
       },
       mlNlp: {
-        headline: 'From research question to working model.',
-        subheadline: "I'm Phúc — Machine learning and NLP, with code you can run.",
+        headlinePrefix: 'Model. Verify.',
+        headlineHighlight: 'Ship.',
+        headline: 'Model. Verify. Ship.',
+        subheadline:
+          "I'm Minh Phúc — building applied Vietnamese NLP pipelines and reproducible evaluation workflows.",
       },
     },
     cta: {
-      primaryLabel: 'View projects',
+      primaryLabel: 'View Projects',
       primaryHref: '#projects',
       secondaryLabel: 'Download CV',
       secondaryHref: '/cv.pdf',
     },
     about: [
-      'I focus on Information Security, Python backend engineering, and applied Vietnamese NLP—building systems that pair clear evaluation with reproducible code.',
-      'My recent work includes AuditBERT-VN for financial-statement risk screening, a co-authored diagnostic study on Vietnamese modified audit opinions (Under Review at ICIIT 2027), and recon-demo for scope-guarded reconnaissance labs.',
-      'Across research and engineering projects, I prioritize defensive defaults, leak-safe data splits, and small architectures that another engineer can run and audit.',
+      'I build applied Vietnamese NLP pipelines, FastAPI backends, and scope-guarded security utilities designed for clear evaluation.',
+      'Recent milestones include AuditBERT-VN (3,203 financial statements), an ICIIT 2027 co-authored audit diagnostic study, and recon-demo.',
+      'Every project prioritizes leak-safe data splits, defensive defaults, and reproducible commands another engineer can verify.',
     ],
     socials: [
       {
@@ -163,14 +181,17 @@ export const portfolioData: PortfolioData = {
   skillGroups: [
     {
       category: 'Applied AI & NLP',
+      accentTone: 'aqua',
       items: ['Python', 'PyTorch', 'PhoBERT / Transformers', 'Vietnamese NLP', 'Scikit-learn', 'Explainability & Eval'],
     },
     {
       category: 'Backend & Security',
+      accentTone: 'teal',
       items: ['FastAPI', 'SQLAlchemy & Alembic', 'Redis', 'CEHv13 Recon & OSINT', 'JWT & Auth Controls', 'Pytest'],
     },
     {
       category: 'Data & Tooling',
+      accentTone: 'slate',
       items: ['Pandas & NumPy', 'MySQL / SQL', 'Docker', 'Git & CLI Workflows', 'TypeScript', 'Astro & Tailwind CSS'],
     },
   ],
@@ -178,12 +199,14 @@ export const portfolioData: PortfolioData = {
     {
       slug: 'auditbert-vn',
       title: 'AuditBERT-VN',
+      shortSummary:
+        'Hybrid PhoBERT + 20-feature fusion pipeline screening misstatement risk across 3,203 Vietnamese financial statements.',
       tagline:
         'Hybrid PhoBERT and 20-feature metadata late-fusion pipeline for screening material misstatement risk in Vietnamese financial statements.',
       category: 'Applied NLP · Research',
       year: '2026',
       featured: true,
-      tags: ['Python', 'PhoBERT', 'PyTorch', 'FastAPI', 'Vietnamese NLP'],
+      tags: ['Python', 'PhoBERT', 'FastAPI', 'PyTorch', 'Vietnamese NLP'],
       problem:
         'Vietnamese financial statements mix specialized accounting terminology (VAS account codes), structural numerical patterns, and long narratives. Pure lexical baselines miss semantic context, while standalone transformers overlook quantitative red-flag signals and require careful framing as risk warnings rather than legal fraud conclusions.',
       approach: [
@@ -209,19 +232,21 @@ export const portfolioData: PortfolioData = {
         title:
           'The Limits of Role-Only Evidence Acceptance in Vietnamese Modified Audit Opinions: A Source-Bounded Diagnostic Study',
         venueShort: 'Companion diagnostic study submitted to ICIIT 2027 (Ho Chi Minh City, Mar 2027)',
-        linkLabel: 'View in Experience & Research',
-        href: '/#experience',
+        linkLabel: 'View ICIIT 2027 research card',
+        href: '/#research',
       },
     },
     {
       slug: 'recon-demo',
       title: 'recon-demo',
+      shortSummary:
+        'Scope-guarded Python CLI implementing 11 CEHv13 reconnaissance workflows with two-factor lab authorization.',
       tagline:
         'Scope-guarded Python 3.10+ CLI toolkit implementing 11 CEHv13 Module 02 footprinting and reconnaissance workflows for authorized labs.',
       category: 'Information Security',
       year: '2026',
       featured: true,
-      tags: ['Python 3.10+', 'CEHv13 M02', 'CLI Security', 'Pytest', 'OSINT'],
+      tags: ['Python 3.10+', 'CEHv13 M02', 'Pytest', 'CLI Security', 'OSINT'],
       problem:
         'Practicing network reconnaissance often relies on ad-hoc commands without explicit scope enforcement, evidence integrity, or offline reproducibility—creating safety and reliability gaps in lab demonstrations.',
       approach: [
@@ -246,12 +271,14 @@ export const portfolioData: PortfolioData = {
     {
       slug: 'careermate',
       title: 'CareerMate',
+      shortSummary:
+        'FastAPI & Redis platform pairing CV document parsing with ML job-matching for early-career candidates.',
       tagline:
         'Career preparation and job-matching web platform pairing CV document parsing with FastAPI backend services for early-career candidates.',
       category: 'Backend & Applied AI',
       year: '2026',
       featured: true,
-      tags: ['Python', 'FastAPI', 'SQLAlchemy', 'Redis', 'Scikit-learn'],
+      tags: ['FastAPI', 'SQLAlchemy', 'Redis', 'Python', 'Scikit-learn'],
       problem:
         'Final-year students and fresh graduates often struggle to evaluate whether their CVs meet ATS expectations, identify concrete skill gaps against job descriptions, and receive structured interview preparation feedback.',
       approach: [
@@ -276,12 +303,14 @@ export const portfolioData: PortfolioData = {
     {
       slug: 'container-loading-data-report',
       title: 'ContainerLoadingDataReport',
+      shortSummary:
+        'Automated Python & Pandas pipeline turning raw container logs into audit-ready space-utilization KPIs.',
       tagline:
         'Automated data cleaning and KPI reporting workflow for analyzing container loading utilization and operational bottlenecks.',
       category: 'Data Engineering & Reporting',
       year: '2026',
       featured: true,
-      tags: ['Python', 'Pandas', 'Data Analysis', 'KPI Reporting', 'Logistics'],
+      tags: ['Python', 'Pandas', 'KPI Reporting', 'Data Analysis', 'Logistics'],
       problem:
         'Operational container loading records fragmented across raw spreadsheets make recurring utilization checks slow, error-prone, and difficult to compare across runs.',
       approach: [
@@ -334,10 +363,10 @@ export const portfolioData: PortfolioData = {
       period: '2026 — Present',
       type: 'Research',
       summary:
-        'Researching source-bounded evaluation and hybrid transformer architectures on Vietnamese audit opinions and financial statements.',
+        'Hybrid PhoBERT + domain metadata architectures and source-bounded evaluation on Vietnamese financial statements and audit opinions.',
       highlights: [
-        'Co-authored a diagnostic study on Vietnamese modified audit opinions currently under review at ICIIT 2027 (Ho Chi Minh City, Mar 2027).',
-        'Developed AuditBERT-VN (vinai/phobert-base + 20-feature metadata late fusion) with leak-safe 80/10/10 dataset splitting across 3,203 Vietnamese samples.',
+        'Co-authored ICIIT 2027 diagnostic study on Vietnamese modified audit opinions (Under Review, Ho Chi Minh City).',
+        'Built AuditBERT-VN with leak-safe 80/10/10 splits across 3,203 Vietnamese financial statements.',
       ],
     },
     {
@@ -346,11 +375,20 @@ export const portfolioData: PortfolioData = {
       period: '2025 — 2026',
       type: 'Security',
       summary:
-        'Building scope-guarded security lab utilities, FastAPI backend services, and reproducible data-reporting pipelines.',
+        'Scope-guarded CEHv13 reconnaissance CLI workflows, FastAPI + Redis services, and automated data-reporting scripts.',
       highlights: [
-        'Built recon-demo covering 11 CEHv13 Module 02 reconnaissance workflows with two-factor active-lab ScopeGuard, SHA-256 evidence files, and 12 offline pytest modules.',
-        'Engineered backend and data modules across CareerMate (FastAPI, SQLAlchemy, Redis, CV parsing) and ContainerLoadingDataReport.',
+        'Engineered recon-demo (11 CEHv13 M02 modules, two-factor ScopeGuard, SHA-256 logs, 12 offline pytest files).',
+        'Developed FastAPI backend & data pipelines across CareerMate and ContainerLoadingDataReport.',
       ],
+    },
+    {
+      role: 'Undergraduate in Information Security & Software Engineering',
+      organization: 'University Coursework & Applied Labs · Vietnam',
+      period: 'Current',
+      type: 'Education',
+      summary:
+        'Focused on network security labs, Python systems programming, relational databases, and applied machine learning.',
+      highlights: [],
     },
   ],
   seo: {

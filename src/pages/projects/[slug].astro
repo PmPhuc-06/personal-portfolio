@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/Navbar.astro';
+import ProjectBanner from '../../components/ProjectBanner.astro';
 import ContactFooter from '../../components/ContactFooter.astro';
 import { portfolioData, type Project } from '../../data/portfolio.ts';
 
@@ -32,57 +33,61 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
 >
   <Navbar isHome={false} />
 
-  <main id="main-content" class="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+  <main id="main-content" class="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
     <nav aria-label="Breadcrumb">
       <a
         href="/#projects"
-        class="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-text-secondary transition-colors duration-200 hover:bg-bg-muted hover:text-text-primary"
+        class="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-200 hover:bg-aqua-100/70 hover:text-text-primary dark:hover:bg-white/[0.06]"
       >
         <span aria-hidden="true">←</span>
         <span>Back to projects</span>
       </a>
     </nav>
 
-    <article class="mt-6">
-      <header class="border-b border-zinc-200 pb-10 dark:border-white/10">
-        <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-text-secondary">
-          <span>{project.category}</span>
-          <span aria-hidden="true">·</span>
-          <span>{project.year}</span>
+    <article class="mt-4">
+      <header class="glass-card overflow-hidden rounded-3xl">
+        <ProjectBanner slug={project.slug} class="h-40 sm:h-48" />
+
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-blue">
+            <span>{project.category}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.year}</span>
+          </div>
+
+          <h1
+            class="mt-2.5 font-bold tracking-tight text-text-primary [overflow-wrap:anywhere]"
+            style="font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.12;"
+          >
+            {project.title}
+          </h1>
+
+          <p class="mt-3.5 max-w-[65ch] text-base leading-relaxed text-text-secondary sm:text-lg break-words">
+            {project.tagline}
+          </p>
+
+          <ul class="mt-5 flex flex-wrap gap-2" aria-label={`Full stack for ${project.title}`}>
+            {project.tags.map((tag) => (
+              <li class="rounded-full border border-[#498c96]/24 bg-[#edf7fa]/90 px-3 py-1 font-mono text-xs font-medium text-text-primary dark:border-white/10 dark:bg-white/[0.06]">
+                {tag}
+              </li>
+            ))}
+          </ul>
+
+          <dl class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {project.metrics.map((metric) => (
+              <div class="min-w-0 rounded-2xl border border-[#498c96]/20 bg-white/75 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+                <dt class="font-mono text-xs text-text-secondary">{metric.label}</dt>
+                <dd class="mt-1 text-base font-semibold text-text-primary break-words">{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-
-        <h1
-          class="mt-3 font-semibold tracking-tight text-text-primary [overflow-wrap:anywhere]"
-          style="font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.12;"
-        >
-          {project.title}
-        </h1>
-
-        <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-text-secondary sm:text-lg break-words">
-          {project.tagline}
-        </p>
-
-        <ul class="mt-6 flex flex-wrap gap-2" aria-label={`Full stack for ${project.title}`}>
-          {project.tags.map((tag) => (
-            <li class="rounded-full border border-zinc-200 bg-bg-muted px-3 py-1 font-mono text-xs text-text-secondary dark:border-white/10">
-              {tag}
-            </li>
-          ))}
-        </ul>
-
-        <dl class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {project.metrics.map((metric) => (
-            <div class="min-w-0 rounded-xl border border-zinc-200 bg-bg-surface p-4 dark:border-white/10">
-              <dt class="font-mono text-xs text-text-secondary">{metric.label}</dt>
-              <dd class="mt-1 text-base font-semibold text-text-primary break-words">{metric.value}</dd>
-            </div>
-          ))}
-        </dl>
       </header>
 
-      <div class="space-y-10 py-10 sm:space-y-12 sm:py-12">
-        <section id="problem" aria-labelledby="problem-heading" class="scroll-mt-20">
-          <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">01</p>
+      <div class="space-y-8 py-10 sm:space-y-10 sm:py-12">
+        <section id="problem" aria-labelledby="problem-heading" class="glass-card scroll-mt-24 rounded-3xl p-6 sm:p-8">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">01</p>
           <h2
             id="problem-heading"
             class="mt-1 font-semibold tracking-tight text-text-primary"
@@ -98,9 +103,9 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
         <section
           id="approach"
           aria-labelledby="approach-heading"
-          class="scroll-mt-20 border-t border-zinc-200 pt-10 dark:border-white/10"
+          class="glass-card scroll-mt-24 rounded-3xl p-6 sm:p-8"
         >
-          <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">02</p>
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">02</p>
           <h2
             id="approach-heading"
             class="mt-1 font-semibold tracking-tight text-text-primary"
@@ -110,8 +115,8 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
           </h2>
           <ol class="mt-4 max-w-[68ch] space-y-3 text-base leading-relaxed text-text-secondary">
             {project.approach.map((step, index) => (
-              <li class="flex gap-3 rounded-xl border border-zinc-200 bg-bg-surface p-4 dark:border-white/10">
-                <span class="shrink-0 font-mono text-xs font-semibold text-text-primary">
+              <li class="flex gap-3 rounded-2xl border border-[#498c96]/20 bg-white/75 p-4 dark:border-white/10 dark:bg-white/[0.03]">
+                <span class="shrink-0 font-mono text-xs font-semibold text-accent-blue">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span class="min-w-0 break-words">{step}</span>
@@ -123,9 +128,9 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
         <section
           id="results"
           aria-labelledby="results-heading"
-          class="scroll-mt-20 border-t border-zinc-200 pt-10 dark:border-white/10"
+          class="glass-card scroll-mt-24 rounded-3xl p-6 sm:p-8"
         >
-          <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">03</p>
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">03</p>
           <h2
             id="results-heading"
             class="mt-1 font-semibold tracking-tight text-text-primary"
@@ -143,12 +148,12 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
           </ul>
 
           {project.relatedResearch && (
-            <div class="mt-6 max-w-[68ch] min-w-0 rounded-xl border border-zinc-200 bg-bg-surface p-5 dark:border-white/10">
+            <div class="mt-6 max-w-[68ch] min-w-0 rounded-2xl border border-[#498c96]/24 bg-[#edf7fa]/75 p-5 dark:border-white/10 dark:bg-white/[0.04]">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">
                   Related Research
                 </span>
-                <span class="inline-flex max-w-full items-center rounded-full border border-zinc-200 bg-bg-muted px-2.5 py-1 font-mono text-xs font-medium text-text-primary break-words dark:border-white/10">
+                <span class="inline-flex max-w-full items-center rounded-full bg-accent px-2.5 py-1 font-mono text-xs font-semibold text-accent-fg break-words">
                   {project.relatedResearch.statusBadge}
                 </span>
               </div>
@@ -160,7 +165,7 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
               </p>
               <a
                 href={project.relatedResearch.href}
-                class="mt-4 inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-lg border border-zinc-200 bg-bg-primary px-3.5 py-2 font-mono text-xs font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+                class="mt-4 inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-full border border-[#498c96]/25 bg-white/85 px-4 py-2 font-mono text-xs font-semibold text-text-primary transition-colors duration-200 hover:bg-aqua-100/80 dark:border-white/12 dark:bg-white/[0.06] dark:hover:bg-white/10"
               >
                 <span class="min-w-0 break-words">{project.relatedResearch.linkLabel}</span>
                 <span aria-hidden="true" class="shrink-0">→</span>
@@ -172,9 +177,9 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
         <section
           id="repository"
           aria-labelledby="repository-heading"
-          class="scroll-mt-20 border-t border-zinc-200 pt-10 dark:border-white/10"
+          class="glass-card scroll-mt-24 rounded-3xl p-6 sm:p-8"
         >
-          <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">04</p>
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-blue">04</p>
           <h2
             id="repository-heading"
             class="mt-1 font-semibold tracking-tight text-text-primary"
@@ -189,13 +194,13 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
                 href={project.links.repo}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-200 hover:bg-accent-hover"
               >
                 <span>View source on GitHub</span>
                 <span aria-hidden="true">↗</span>
               </a>
             ) : (
-              <span class="inline-flex min-h-11 items-center rounded-lg border border-zinc-200 bg-bg-muted px-4 py-2.5 font-mono text-xs font-medium text-text-secondary dark:border-white/10">
+              <span class="inline-flex min-h-11 items-center rounded-full border border-[#498c96]/24 bg-[#edf7fa]/80 px-4 py-2.5 font-mono text-xs font-medium text-text-secondary dark:border-white/10 dark:bg-white/[0.04]">
                 Private repo
               </span>
             )}
@@ -205,7 +210,7 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
                 href={project.links.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-bg-surface px-5 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#498c96]/25 bg-white/85 px-5 py-2.5 text-sm font-semibold text-text-primary transition-colors duration-200 hover:bg-aqua-100/75 dark:border-white/12 dark:bg-white/[0.05] dark:hover:bg-white/10"
               >
                 <span>Live demo</span>
                 <span aria-hidden="true">↗</span>
@@ -215,21 +220,21 @@ const walkthroughSubject = encodeURIComponent(`Code walkthrough: ${project.title
             {!project.links.isRepoPublic && (
               <a
                 href={`mailto:${profile.email}?subject=${walkthroughSubject}`}
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-zinc-200 bg-bg-surface px-4 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#498c96]/25 bg-white/85 px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors duration-200 hover:bg-aqua-100/75 dark:border-white/12 dark:bg-white/[0.05] dark:hover:bg-white/10"
               >
                 Request walkthrough via email
               </a>
             )}
           </div>
 
-          <div class="mt-10 flex flex-col gap-3 rounded-xl border border-zinc-200 bg-bg-surface p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+          <div class="mt-8 flex flex-col gap-3 rounded-2xl border border-[#498c96]/22 bg-white/75 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:bg-white/[0.03]">
             <div class="min-w-0">
               <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">Next project</p>
               <p class="mt-1 font-semibold text-text-primary [overflow-wrap:anywhere]">{nextProject.title}</p>
             </div>
             <a
               href={`/projects/${nextProject.slug}`}
-              class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-bg-primary px-4 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+              class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#498c96]/25 bg-[#edf7fa]/85 px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors duration-200 hover:bg-aqua-100 dark:border-white/12 dark:bg-white/[0.06] dark:hover:bg-white/10"
             >
               <span>Read case study</span>
               <span aria-hidden="true">→</span>

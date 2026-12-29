@@ -1,0 +1,149 @@
+---
+interface Props {
+  slug: string;
+  class?: string;
+}
+
+const { slug, class: className = 'h-36 sm:h-40' } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'relative w-full overflow-hidden select-none',
+    className,
+  ]}
+>
+  {slug === 'auditbert-vn' && (
+    <svg viewBox="0 0 420 168" class="h-full w-full" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg-audit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b" />
+          <stop offset="52%" stop-color="#312e81" />
+          <stop offset="100%" stop-color="#1B6B78" />
+        </linearGradient>
+        <linearGradient id="wave-audit" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#a5b4fc" stop-opacity="0.25" />
+          <stop offset="55%" stop-color="#76c2bd" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#cbeff0" stop-opacity="0.4" />
+        </linearGradient>
+      </defs>
+      <rect width="420" height="168" fill="url(#bg-audit)" />
+      <g stroke="#a5b4fc" stroke-opacity="0.14" stroke-width="1">
+        <line x1="0" y1="42" x2="420" y2="42" />
+        <line x1="0" y1="84" x2="420" y2="84" />
+        <line x1="0" y1="126" x2="420" y2="126" />
+        <line x1="84" y1="0" x2="84" y2="168" />
+        <line x1="168" y1="0" x2="168" y2="168" />
+        <line x1="252" y1="0" x2="252" y2="168" />
+        <line x1="336" y1="0" x2="336" y2="168" />
+      </g>
+      <!-- Attention Arcs -->
+      <path d="M58 118 C110 38, 198 38, 252 118" fill="none" stroke="#c4b5fd" stroke-width="1.8" stroke-dasharray="4 3" />
+      <path d="M112 118 C164 56, 254 52, 336 118" fill="none" stroke="#76c2bd" stroke-width="2" />
+      <path d="M36 132 Q115 96 186 112 T318 66 T396 84" fill="none" stroke="url(#wave-audit)" stroke-width="3" />
+      <!-- Feature Nodes -->
+      <circle cx="58" cy="118" r="5" fill="#ddd6fe" />
+      <circle cx="112" cy="118" r="5" fill="#a2e0d7" />
+      <circle cx="252" cy="118" r="6" fill="#76c2bd" />
+      <circle cx="336" cy="118" r="5" fill="#cbeff0" />
+      <rect x="278" y="24" width="116" height="30" rx="8" fill="#09090B" fill-opacity="0.46" stroke="#76c2bd" stroke-opacity="0.45" />
+      <text x="290" y="43" fill="#cbeff0" font-family="monospace" font-size="11">PhoBERT + 20F</text>
+    </svg>
+  )}
+
+  {slug === 'recon-demo' && (
+    <svg viewBox="0 0 420 168" class="h-full w-full" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg-recon" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#07191e" />
+          <stop offset="55%" stop-color="#0f3740" />
+          <stop offset="100%" stop-color="#065f46" />
+        </linearGradient>
+      </defs>
+      <rect width="420" height="168" fill="url(#bg-recon)" />
+      <!-- Radar Circles -->
+      <g transform="translate(306, 86)">
+        <circle r="62" fill="none" stroke="#76c2bd" stroke-opacity="0.2" stroke-width="1" />
+        <circle r="42" fill="none" stroke="#76c2bd" stroke-opacity="0.32" stroke-width="1" />
+        <circle r="22" fill="none" stroke="#a2e0d7" stroke-opacity="0.45" stroke-width="1" />
+        <path d="M0 0 L44 -44 A62 62 0 0 1 62 0 Z" fill="#76c2bd" fill-opacity="0.24" />
+        <line x1="-66" y1="0" x2="66" y2="0" stroke="#76c2bd" stroke-opacity="0.2" />
+        <line x1="0" y1="-66" x2="0" y2="66" stroke="#76c2bd" stroke-opacity="0.2" />
+        <circle cx="26" cy="-18" r="3.5" fill="#6ee7b7" />
+        <circle cx="-19" cy="24" r="3" fill="#cbeff0" />
+      </g>
+      <!-- Terminal Window -->
+      <rect x="24" y="26" width="188" height="116" rx="10" fill="#09090B" fill-opacity="0.62" stroke="#76c2bd" stroke-opacity="0.38" />
+      <circle cx="38" cy="40" r="3" fill="#fb7185" />
+      <circle cx="49" cy="40" r="3" fill="#fcd34d" />
+      <circle cx="60" cy="40" r="3" fill="#34d399" />
+      <text x="36" y="66" fill="#a2e0d7" font-family="monospace" font-size="10.5">$ recon --authorized</text>
+      <text x="36" y="86" fill="#6ee7b7" font-family="monospace" font-size="10">✓ ScopeGuard CIDR OK</text>
+      <text x="36" y="104" fill="#cbeff0" font-family="monospace" font-size="10">✓ SHA-256 evidence</text>
+      <text x="36" y="122" fill="#76c2bd" font-family="monospace" font-size="10">11 CEHv13 modules</text>
+    </svg>
+  )}
+
+  {slug === 'careermate' && (
+    <svg viewBox="0 0 420 168" class="h-full w-full" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg-career" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#172554" />
+          <stop offset="52%" stop-color="#1B6B78" />
+          <stop offset="100%" stop-color="#831843" />
+        </linearGradient>
+      </defs>
+      <rect width="420" height="168" fill="url(#bg-career)" />
+      <!-- Left Resume Card -->
+      <rect x="34" y="28" width="112" height="112" rx="12" fill="#ffffff" fill-opacity="0.14" stroke="#cbeff0" stroke-opacity="0.45" />
+      <rect x="48" y="44" width="42" height="8" rx="4" fill="#cbeff0" />
+      <rect x="48" y="60" width="82" height="6" rx="3" fill="#a2e0d7" fill-opacity="0.65" />
+      <rect x="48" y="74" width="70" height="6" rx="3" fill="#a2e0d7" fill-opacity="0.5" />
+      <rect x="48" y="96" width="54" height="18" rx="9" fill="#76c2bd" fill-opacity="0.4" />
+      <!-- Matching Bezier Curves -->
+      <path d="M146 64 C196 64, 214 52, 264 52" fill="none" stroke="#fbcfe8" stroke-width="2.2" />
+      <path d="M146 92 C196 92, 214 114, 264 114" fill="none" stroke="#a2e0d7" stroke-width="2.2" stroke-dasharray="4 3" />
+      <circle cx="205" cy="78" r="14" fill="#09090B" fill-opacity="0.55" stroke="#cbeff0" stroke-width="1.5" />
+      <text x="197" y="82" fill="#cbeff0" font-family="monospace" font-size="10">ML</text>
+      <!-- Right Role Match Cards -->
+      <rect x="264" y="30" width="124" height="46" rx="10" fill="#09090B" fill-opacity="0.48" stroke="#fbcfe8" stroke-opacity="0.5" />
+      <text x="278" y="51" fill="#fbcfe8" font-family="monospace" font-size="10.5">Match · 94%</text>
+      <rect x="278" y="59" width="74" height="5" rx="2.5" fill="#fbcfe8" fill-opacity="0.6" />
+      <rect x="264" y="90" width="124" height="46" rx="10" fill="#09090B" fill-opacity="0.48" stroke="#76c2bd" stroke-opacity="0.5" />
+      <text x="278" y="111" fill="#a2e0d7" font-family="monospace" font-size="10.5">FastAPI · JWT</text>
+      <rect x="278" y="119" width="88" height="5" rx="2.5" fill="#76c2bd" fill-opacity="0.6" />
+    </svg>
+  )}
+
+  {slug !== 'auditbert-vn' && slug !== 'recon-demo' && slug !== 'careermate' && (
+    <svg viewBox="0 0 420 168" class="h-full w-full" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg-container" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2e1065" />
+          <stop offset="50%" stop-color="#1B6B78" />
+          <stop offset="100%" stop-color="#92400e" />
+        </linearGradient>
+      </defs>
+      <rect width="420" height="168" fill="url(#bg-container)" />
+      <!-- Isometric 3D Container Cubes -->
+      <g transform="translate(56, 36)">
+        <polygon points="56,8 104,32 56,56 8,32" fill="#fde68a" fill-opacity="0.88" />
+        <polygon points="8,32 56,56 56,104 8,80" fill="#f59e0b" fill-opacity="0.82" />
+        <polygon points="104,32 56,56 56,104 104,80" fill="#498c96" fill-opacity="0.9" />
+      </g>
+      <g transform="translate(132, 54) scale(0.76)">
+        <polygon points="56,8 104,32 56,56 8,32" fill="#cbeff0" fill-opacity="0.92" />
+        <polygon points="8,32 56,56 56,104 8,80" fill="#76c2bd" fill-opacity="0.85" />
+        <polygon points="104,32 56,56 56,104 104,80" fill="#1B6B78" fill-opacity="0.95" />
+      </g>
+      <!-- KPI Telemetry Chart -->
+      <rect x="252" y="28" width="140" height="112" rx="10" fill="#09090B" fill-opacity="0.52" stroke="#fde68a" stroke-opacity="0.4" />
+      <text x="266" y="49" fill="#fde68a" font-family="monospace" font-size="10.5">KPI UTILIZATION</text>
+      <rect x="268" y="96" width="18" height="28" rx="4" fill="#76c2bd" />
+      <rect x="296" y="78" width="18" height="46" rx="4" fill="#a2e0d7" />
+      <rect x="324" y="64" width="18" height="60" rx="4" fill="#fde68a" />
+      <rect x="352" y="56" width="18" height="68" rx="4" fill="#f59e0b" />
+    </svg>
+  )}
+</div>

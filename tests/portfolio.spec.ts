@@ -204,3 +204,96 @@ for (const scheme of themes) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', override);
   });
 }
+
+test('TASK-006 floating pill navbar renders 4 items with sliding indicator and AI mascot', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'light');
+  const desktopNav = page.getByRole('navigation', { name: 'Primary navigation' });
+  await expect(desktopNav).toBeVisible();
+  for (const label of ['Home', 'About', 'Portfolio', 'Contact']) {
+    await expect(desktopNav.getByRole('link', { name: label, exact: true })).toBeVisible();
+  }
+  await expect(page.locator('[data-nav-mascot]')).toBeVisible();
+  await desktopNav.getByRole('link', { name: 'Portfolio', exact: true }).click();
+  await expect(desktopNav.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute('data-active', 'true');
+});
+
+test('TASK-006 hero spotlight reveals Cyber-AI alter-ego via pointer and Cyber Scan toggle across swaps', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'light');
+  await expect(page.locator('#hero-heading')).toContainText('Research. Secure. Ship.');
+
+  const stage = page.getByTestId('hero-spotlight');
+  await expect(stage).toBeVisible();
+  await expect(stage.locator('img[src="/images/avatar-phuc.jpg"]')).toBeVisible();
+  await expect(stage.locator('img[src="/images/avatar-alter.webp"]')).toBeAttached();
+
+  const box = await stage.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width * 0.5, box!.y + box!.height * 0.35);
+  await expect.poll(async () => stage.evaluate((el) => getComputedStyle(el).getPropertyValue('--mx').trim())).not.toBe('');
+
+  const scanBtn = page.getByTestId('cyber-scan-toggle');
+  const scanBox = await scanBtn.boundingBox();
+  expect(scanBox!.width).toBeGreaterThanOrEqual(44);
+  expect(scanBox!.height).toBeGreaterThanOrEqual(44);
+  await expect(scanBtn).toHaveAttribute('aria-pressed', 'false');
+  await scanBtn.click();
+  await expect(scanBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage).toHaveAttribute('data-cyber-active', 'true');
+  await expect(stage.locator('[data-spotlight-hud]')).toContainText('CYBER_AI // ACTIVE');
+
+  // Verify survival after two-way ClientRouter navigation
+  await page.locator('a[href="/projects/auditbert-vn"]').first().click();
+  await expect(page).toHaveURL(/\/projects\/auditbert-vn\/?$/);
+  await page.getByRole('link', { name: 'Back to projects' }).click();
+  await expect(page).toHaveURL(/\/#projects$/);
+
+  const scanBtnAfter = page.getByTestId('cyber-scan-toggle');
+  await expect(scanBtnAfter).toHaveAttribute('aria-pressed', 'false');
+  await scanBtnAfter.click();
+  await expect(scanBtnAfter).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('TASK-006 3D folder cards drive showcase tabs with full ARIA, touch targets, and ICIIT 2027 rules', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openPage(page, '/', 'dark');
+
+  const tabProjects = page.getByRole('tab', { name: 'Projects' });
+  const tabResearch = page.getByRole('tab', { name: 'Research' });
+  const tabJourney = page.getByRole('tab', { name: 'Journey & Stack' });
+
+  await expect(tabProjects).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-projects')).toBeVisible();
+  await expect(page.locator('#panel-research')).toBeHidden();
+
+  // Click 01 Research 3D folder -> activates Research tab
+  await page.getByTestId('folder-card-research').click();
+  await expect(tabResearch).toHaveAttribute('aria-selected', 'true');
+  const researchPanel = page.locator('#panel-research');
+  await expect(researchPanel).toBeVisible();
+  await expect(researchPanel).toContainText('Under Review · ICIIT 2027');
+  await expect(researchPanel.locator('strong')).toContainText('Minh Phuc Pham');
+  await expect(researchPanel).not.toContainText('Accepted');
+
+  // Verify touch targets & no horizontal overflow in Research tab at 320px
+  const researchLinkBox = await researchPanel.locator('a[href="/projects/auditbert-vn"]').boundingBox();
+  expect(researchLinkBox!.width).toBeGreaterThanOrEqual(44);
+  expect(researchLinkBox!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // Click 03 Core Stacks 3D folder -> activates Journey & Stack tab
+  await page.getByTestId('folder-card-journey').click();
+  await expect(tabJourney).toHaveAttribute('aria-selected', 'true');
+  const journeyPanel = page.locator('#panel-journey');
+  await expect(journeyPanel).toBeVisible();
+  await expect(journeyPanel).toContainText('Applied AI & NLP');
+  await expect(journeyPanel.locator('[role="progressbar"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // Keyboard ArrowRight wraps from last tab back to Projects tab
+  await tabJourney.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabProjects).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-projects')).toBeVisible();
+});

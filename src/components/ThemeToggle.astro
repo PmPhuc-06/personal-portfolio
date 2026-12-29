@@ -13,7 +13,7 @@ const { class: className = '' } = Astro.props;
   aria-label="Switch to dark mode"
   aria-pressed="false"
   class:list={[
-    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-zinc-200 bg-bg-surface text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10',
+    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#498c96]/25 bg-white/85 text-text-primary transition-colors duration-200 hover:bg-aqua-100/70 dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/12',
     className,
   ]}
 >
@@ -58,7 +58,7 @@ const { class: className = '' } = Astro.props;
   };
 
   const THEME_STORAGE_KEY = 'theme';
-  const LIGHT_THEME_COLOR = '#FAFAFA';
+  const LIGHT_THEME_COLOR = '#EDF7FA';
   const DARK_THEME_COLOR = '#09090B';
 
   const applyThemeState = (isDark: boolean, persist: boolean): void => {
