@@ -1,0 +1,114 @@
+---
+import { portfolioData } from '../data/portfolio.ts';
+
+const { experience, publications } = portfolioData;
+---
+
+<section
+  id="experience"
+  aria-labelledby="experience-heading"
+  class="scroll-mt-20 border-t border-zinc-200 py-14 sm:py-20 dark:border-white/10"
+>
+  <div class="flex flex-col gap-2">
+    <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">Background</p>
+    <h2
+      id="experience-heading"
+      class="font-semibold tracking-tight text-text-primary"
+      style="font-size: clamp(1.375rem, 2.5vw, 1.875rem); line-height: 1.2;"
+    >
+      Experience &amp; Research
+    </h2>
+  </div>
+
+  {publications.length > 0 && (
+    <div class="mt-8 max-w-[68ch] min-w-0">
+      <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
+        Selected Research
+      </h3>
+
+      {publications.map((pub) => (
+        <article class="mt-3 min-w-0 rounded-xl border border-zinc-200 bg-bg-surface p-5 sm:p-6 dark:border-white/10">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex max-w-full items-center rounded-full border border-zinc-200 bg-bg-muted px-2.5 py-1 font-mono text-xs font-medium text-text-primary break-words dark:border-white/10">
+              {pub.statusBadge}
+            </span>
+            <span class="font-mono text-xs text-text-secondary">{pub.role}</span>
+          </div>
+
+          <h4 class="mt-3 min-w-0 text-base font-semibold leading-snug tracking-tight text-text-primary break-words [overflow-wrap:anywhere] sm:text-lg">
+            {pub.title}
+          </h4>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-text-secondary break-words">
+            {pub.authors.map((author, index) => (
+              <>
+                {index > 0 && ', '}
+                {author.isOwner ? (
+                  <strong class="font-semibold text-text-primary">{author.name}</strong>
+                ) : (
+                  <span>{author.name}</span>
+                )}
+              </>
+            ))}
+          </p>
+
+          <p class="mt-1.5 text-xs leading-relaxed text-text-secondary break-words sm:text-sm">
+            {pub.venue}, {pub.locationAndDate}
+          </p>
+
+          <p class="mt-3 text-sm leading-relaxed text-text-secondary break-words">{pub.summary}</p>
+
+          {pub.relatedProject && (
+            <div class="mt-4">
+              <a
+                href={pub.relatedProject.href}
+                class="inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-lg border border-zinc-200 bg-bg-primary px-3.5 py-2 font-mono text-xs font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+              >
+                <span class="min-w-0 break-words">{pub.relatedProject.label}</span>
+                <span aria-hidden="true" class="shrink-0">→</span>
+              </a>
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  )}
+
+  <div class="mt-10 max-w-[68ch] min-w-0">
+    <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary">
+      Timeline
+    </h3>
+
+    <ol class="mt-4 divide-y divide-zinc-200 dark:divide-white/10">
+      {experience.map((item) => (
+        <li class="min-w-0 py-6 first:pt-0 last:pb-0">
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <h4 class="min-w-0 text-base font-semibold tracking-tight text-text-primary break-words">
+              {item.role}
+            </h4>
+            <span class="shrink-0 font-mono text-xs text-text-secondary">{item.period}</span>
+          </div>
+
+          <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+            <span class="min-w-0 break-words">{item.organization}</span>
+            <span aria-hidden="true">·</span>
+            <span class="font-mono text-xs">{item.type}</span>
+          </div>
+
+          <p class="mt-3 text-sm leading-relaxed text-text-secondary break-words">{item.summary}</p>
+
+          {item.highlights.length > 0 && (
+            <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-text-secondary">
+              {item.highlights.map((highlight) => (
+                <li class="flex gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-text-secondary/70" aria-hidden="true"></span>
+                  <span class="min-w-0 break-words">{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

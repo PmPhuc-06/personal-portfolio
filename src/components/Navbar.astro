@@ -1,0 +1,305 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { portfolioData } from '../data/portfolio.ts';
+
+interface Props {
+  isHome?: boolean;
+}
+
+const { isHome = false } = Astro.props;
+const prefix = isHome ? '' : '/';
+
+const navLinks = [
+  { label: 'Projects', href: `${prefix}#projects` },
+  { label: 'About', href: `${prefix}#about` },
+  { label: 'Experience', href: `${prefix}#experience` },
+  { label: 'Contact', href: `${prefix}#contact` },
+];
+---
+
+<header class="sticky top-0 z-50 border-b border-zinc-200 bg-bg-primary/85 backdrop-blur-md dark:border-white/10">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <a
+      href="/"
+      class="inline-flex min-h-11 min-w-11 shrink-0 items-center font-mono text-sm font-semibold tracking-tight text-text-primary transition-opacity duration-200 hover:opacity-80"
+    >
+      Phúc<span class="text-text-secondary">.dev</span>
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden md:flex md:items-center md:gap-1">
+      {navLinks.map((item) => (
+        <a
+          href={item.href}
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-medium text-text-secondary transition-colors duration-200 hover:bg-bg-muted hover:text-text-primary"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-2">
+      <ThemeToggle />
+      <span data-toggle-home-slot class="inline-flex shrink-0 md:hidden">
+        <button
+          type="button"
+          data-mobile-menu-toggle
+          data-testid="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open navigation menu"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-zinc-200 bg-bg-surface text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+        >
+          <svg
+            data-menu-icon-open
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+          <svg
+            data-menu-icon-close
+            class="hidden h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-menu"
+  data-mobile-menu
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mobile navigation"
+  class="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-bg-primary md:hidden"
+>
+  <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 px-4 dark:border-white/10">
+    <span class="font-mono text-sm font-semibold tracking-tight text-text-primary">
+      Phúc<span class="text-text-secondary">.dev</span>
+    </span>
+    <span data-toggle-drawer-slot class="inline-flex shrink-0"></span>
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-6">
+    <nav aria-label="Mobile navigation links" class="flex flex-col gap-1">
+      {navLinks.map((item) => (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          class="flex min-h-12 w-full min-w-11 items-center justify-between rounded-lg px-3 text-base font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted"
+        >
+          <span>{item.label}</span>
+          <span class="font-mono text-xs text-text-secondary" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-6 flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-white/10">
+      <a
+        href={portfolioData.profile.cvUrl}
+        download
+        data-mobile-nav-link
+        class="inline-flex min-h-11 w-full min-w-11 items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg transition-opacity duration-200 hover:opacity-90"
+      >
+        {portfolioData.profile.cta.secondaryLabel}
+      </a>
+      <a
+        href={portfolioData.profile.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-mobile-nav-link
+        class="inline-flex min-h-11 w-full min-w-11 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-bg-surface px-4 py-2.5 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-bg-muted dark:border-white/10"
+      >
+        <span>GitHub</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  type MenuGlobal = typeof window & {
+    __pmphucMobileMenuBound?: boolean;
+  };
+
+  const INERT_MARKER = 'data-drawer-inert';
+
+  const getMenuElements = () => {
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+    const homeSlot = document.querySelector<HTMLElement>('[data-toggle-home-slot]');
+    const drawerSlot = document.querySelector<HTMLElement>('[data-toggle-drawer-slot]');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    const openIcon = toggleBtn?.querySelector<SVGElement>('[data-menu-icon-open]');
+    const closeIcon = toggleBtn?.querySelector<SVGElement>('[data-menu-icon-close]');
+    return { toggleBtn, homeSlot, drawerSlot, menu, openIcon, closeIcon };
+  };
+
+  const getFocusableInMenu = (menu: HTMLElement, toggleBtn: HTMLButtonElement): HTMLElement[] => {
+    const others = Array.from(
+      menu.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el !== toggleBtn && !el.hasAttribute('hidden') && el.offsetParent !== null);
+    return [toggleBtn, ...others];
+  };
+
+  const setBackgroundInert = (menu: HTMLElement, makeInert: boolean): void => {
+    if (makeInert) {
+      Array.from(document.body.children).forEach((child) => {
+        if (!(child instanceof HTMLElement)) return;
+        if (child === menu || child.matches('script, style')) return;
+        if (!child.inert) {
+          child.inert = true;
+          child.setAttribute(INERT_MARKER, 'true');
+        }
+      });
+    } else {
+      document.querySelectorAll<HTMLElement>(`[${INERT_MARKER}]`).forEach((el) => {
+        el.inert = false;
+        el.removeAttribute(INERT_MARKER);
+      });
+    }
+  };
+
+  const setMenuState = (isOpen: boolean, restoreFocus = false): void => {
+    const { toggleBtn, homeSlot, drawerSlot, menu, openIcon, closeIcon } = getMenuElements();
+    if (!toggleBtn || !menu) {
+      setBackgroundInert(document.body, false);
+      document.body.style.overflow = '';
+      return;
+    }
+
+    if (isOpen) {
+      // Move the actual toggle button inside the modal dialog so focus stays trapped inside #mobile-menu
+      if (drawerSlot && !drawerSlot.contains(toggleBtn)) {
+        drawerSlot.appendChild(toggleBtn);
+      }
+
+      menu.removeAttribute('hidden');
+      setBackgroundInert(menu, true);
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.setAttribute('aria-label', 'Close navigation menu');
+      openIcon?.classList.add('hidden');
+      closeIcon?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      const focusChain = getFocusableInMenu(menu, toggleBtn);
+      const firstLink = focusChain[1] ?? focusChain[0];
+      firstLink?.focus({ preventScroll: true });
+    } else {
+      setBackgroundInert(menu, false);
+
+      if (homeSlot && !homeSlot.contains(toggleBtn)) {
+        homeSlot.appendChild(toggleBtn);
+      }
+
+      menu.setAttribute('hidden', '');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.setAttribute('aria-label', 'Open navigation menu');
+      openIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+      document.body.style.overflow = '';
+
+      if (restoreFocus) {
+        toggleBtn.focus({ preventScroll: true });
+      }
+    }
+  };
+
+  const isMenuOpen = (): boolean => {
+    const { menu } = getMenuElements();
+    return Boolean(menu && !menu.hasAttribute('hidden'));
+  };
+
+  const bindMobileMenu = (): void => {
+    const win = window as MenuGlobal;
+    if (win.__pmphucMobileMenuBound) return;
+    win.__pmphucMobileMenuBound = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (target.closest('[data-mobile-menu-toggle]')) {
+        const nextOpen = !isMenuOpen();
+        setMenuState(nextOpen, !nextOpen);
+        return;
+      }
+
+      if (target.closest('[data-mobile-nav-link]')) {
+        setMenuState(false, false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!isMenuOpen()) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuState(false, true);
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const { toggleBtn, menu } = getMenuElements();
+        if (!toggleBtn || !menu) return;
+        const focusChain = getFocusableInMenu(menu, toggleBtn);
+        if (focusChain.length === 0) return;
+
+        const active = document.activeElement as HTMLElement | null;
+        const index = active ? focusChain.indexOf(active) : -1;
+
+        if (event.shiftKey) {
+          if (index <= 0) {
+            event.preventDefault();
+            focusChain[focusChain.length - 1].focus();
+          }
+        } else if (index === -1 || index === focusChain.length - 1) {
+          event.preventDefault();
+          focusChain[0].focus();
+        }
+      }
+    });
+
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches && isMenuOpen()) {
+        setMenuState(false, false);
+      }
+    };
+    desktopQuery.addEventListener('change', handleViewportChange);
+
+    document.addEventListener('astro:before-swap', () => {
+      setMenuState(false, false);
+    });
+    document.addEventListener('astro:after-swap', () => {
+      setMenuState(false, false);
+    });
+    document.addEventListener('astro:page-load', () => {
+      setMenuState(false, false);
+    });
+  };
+
+  bindMobileMenu();
+  setMenuState(false, false);
+</script>
