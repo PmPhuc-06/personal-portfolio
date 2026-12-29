@@ -99,6 +99,19 @@ export interface PortfolioData {
       cvCtaLabel: string;
       projectsCtaLabel: string;
     };
+    introStage: {
+      eyebrow: string;
+      headingLead: string;
+      headingHighlight: string;
+      lead: string;
+      secondary: string;
+      facts: { title: string; body: string }[];
+      chips: string[];
+      primaryCtaLabel: string;
+      primaryCtaHref: string;
+      secondaryCtaLabel: string;
+      secondaryCtaHref: string;
+    };
     location: string;
     availability: string;
     email: string;
@@ -149,6 +162,34 @@ export const portfolioData: PortfolioData = {
         'I build applied NLP models, secure Python backends, reproducible tools — turning research questions into systems you can run.',
       cvCtaLabel: 'Download CV (PDF)',
       projectsCtaLabel: 'View Projects',
+    },
+    introStage: {
+      eyebrow: 'Nice to meet you',
+      headingLead: "Hello, I'm",
+      headingHighlight: 'Minh Phúc',
+      lead:
+        "A curious builder from Vietnam who loves the spot where language, code, and security overlap. Most days I'm teaching models to read Vietnamese financial documents more carefully, shaping calm Python backends, or taking things apart (safely) to see how they tick.",
+      secondary:
+        "When I'm not debugging or writing one more evaluation script, you'll usually find me chasing sunsets by the lake, sketching clean interfaces, or trading playlists and side-project ideas with friends.",
+      facts: [
+        {
+          title: 'Curious by default',
+          body: 'I ask “why” first — then rebuild the idea in code to make sure I truly understand it.',
+        },
+        {
+          title: 'Calm under pressure',
+          body: 'Messy data, tight deadlines, late-night bugs: I stay methodical, document as I go, and keep every step reproducible.',
+        },
+        {
+          title: 'Off the clock',
+          body: 'Sunset walks by the lake, sketching interfaces, and collecting far too many side-project ideas.',
+        },
+      ],
+      chips: ['Based in Vietnam', 'Coffee-powered', 'Sunset chaser', 'Lifelong learner'],
+      primaryCtaLabel: 'More about me',
+      primaryCtaHref: '#about',
+      secondaryCtaLabel: "Let's talk",
+      secondaryCtaHref: '#contact',
     },
     location: 'Vietnam',
     availability: 'Open to internships & research collaborations',

@@ -22,7 +22,7 @@ const highlights = profile.heroFloatingBadges;
     class="about-aura pointer-events-none absolute top-1/2 left-1/2 z-0 h-[560px] w-[min(920px,120vw)] -translate-x-1/2 -translate-y-[42%]"
   ></div>
 
-  <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 xl:max-w-7xl">
     <!-- Centred section title -->
     <div class="text-center">
       <p class="font-mono text-xs font-medium tracking-[0.22em] text-accent-blue uppercase">
@@ -39,10 +39,10 @@ const highlights = profile.heroFloatingBadges;
 
     <!-- 3-column balanced stage (stacks vertically on mobile) -->
     <div
-      class="mt-8 grid grid-cols-1 items-end gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(220px,250px)_minmax(0,1fr)] lg:gap-6 xl:gap-10"
+      class="mt-8 grid grid-cols-1 items-end gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(220px,250px)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(220px,250px)_minmax(0,0.8fr)] xl:gap-10"
     >
       <!-- LEFT COLUMN: Greeting, big headline, CV CTA -->
-      <div class="order-1 min-w-0 text-center lg:pb-12 lg:text-left">
+      <div class="order-1 min-w-0 text-left lg:pb-12">
         <h3
           class="font-bold tracking-tight text-text-primary [overflow-wrap:anywhere]"
           style="font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.08;"
@@ -61,7 +61,7 @@ const highlights = profile.heroFloatingBadges;
           </span>
         </p>
 
-        <div class="mt-6 flex justify-center lg:justify-start">
+        <div class="mt-6 flex justify-start">
           <a
             href={profile.cvUrl}
             download
@@ -89,7 +89,7 @@ const highlights = profile.heroFloatingBadges;
 
       <!-- CENTER COLUMN: Frameless portrait cutout stage -->
       <div
-        class="order-2 mx-auto flex w-full max-w-[232px] flex-col items-center sm:max-w-[260px] lg:max-w-[250px]"
+        class="order-2 ml-auto flex w-full max-w-[232px] flex-col items-center sm:max-w-[260px] lg:mx-auto lg:max-w-[250px]"
       >
         <div class="relative w-full">
           <!-- Soft glow behind the figure (separates silhouette from background) -->
@@ -152,12 +152,12 @@ const highlights = profile.heroFloatingBadges;
       </div>
 
       <!-- RIGHT COLUMN: Direction statement, key highlights, projects CTA -->
-      <div class="order-3 min-w-0 text-center lg:pb-12 lg:text-left">
+      <div class="order-3 min-w-0 text-left lg:pb-12">
         <p class="text-base leading-relaxed text-text-secondary break-words sm:text-lg">
           {about.description}
         </p>
 
-        <ul aria-label="Key highlights" class="mt-6 flex flex-col items-center gap-2.5 lg:items-start">
+        <ul aria-label="Key highlights" class="mt-6 flex flex-col items-start gap-2.5">
           {highlights.map((item) => (
             <li class="about-pill inline-flex max-w-full items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-[11px] font-medium text-text-primary break-words sm:text-xs">
               <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
@@ -166,7 +166,7 @@ const highlights = profile.heroFloatingBadges;
           ))}
         </ul>
 
-        <div class="mt-6 flex justify-center lg:justify-start">
+        <div class="mt-6 flex justify-start">
           <a
             href="#projects"
             data-testid="about-view-projects"

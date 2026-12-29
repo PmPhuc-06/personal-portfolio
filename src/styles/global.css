@@ -108,6 +108,7 @@
 
   body {
     min-height: 100dvh;
+    font-weight: 500;
     background-color: var(--bg-primary);
     background-image:
       radial-gradient(ellipse 70% 55% at 14% 12%, rgba(203, 239, 240, 0.85), transparent 70%),
@@ -151,7 +152,8 @@
       transition-duration: 0.01ms !important;
     }
 
-    .hero-bg img,
+    .hero-bg-img,
+    .hero-shimmer,
     .hero-scroll-chevron,
     .about-topo {
       animation: none !important;
@@ -191,25 +193,134 @@
   background-image: var(--topo-pattern);
 }
 
-/* ── TASK-007: Panoramic Parallax Hero ─────────────────────────── */
+/* ── TASK-008: River Sunset Hero with framing trees ─────────────── */
 .hero-section {
   background-color: #10162b;
 }
 
 .hero-bg {
+  overflow: hidden;
   transform-origin: center bottom;
   transform: translate3d(0, 0, 0) scale(1.03);
   will-change: transform;
 }
 
-.hero-fg {
-  transform-origin: center bottom;
-  transform: translate3d(0, 0, 0) scale(1.08);
+.hero-bg-img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Two high-pass glint layers blended over the river to suggest gentle motion */
+.hero-shimmer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0.45;
+  will-change: transform, opacity;
+}
+
+.hero-shimmer-a {
+  opacity: 0.5;
+}
+
+.hero-shimmer-b {
+  opacity: 0.3;
+}
+
+.hero-trees {
+  overflow: hidden;
+}
+
+.hero-tree {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 1000 / 1080;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: bottom center;
   will-change: transform;
+}
+
+/* Tuck layers slightly off-screen so the inward push never reveals a cut edge */
+.hero-tree-left {
+  left: -8vw;
+  transform-origin: bottom left;
+}
+
+.hero-tree-right {
+  right: -8vw;
+  transform-origin: bottom right;
+}
+
+.hero-tree-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Portrait screens: shrink and tuck the trees into the lower corners so the river stays open */
+@media (max-aspect-ratio: 1 / 1) {
+  .hero-tree {
+    height: 50%;
+  }
+
+  .hero-tree-left {
+    left: -7vw;
+  }
+
+  .hero-tree-right {
+    right: -7vw;
+  }
+
+  .hero-enter-hint {
+    display: none;
+  }
+
+  /* Lift the title into the open sky so the tree canopy starts just below the subtitle */
+  .hero-title-wrap {
+    padding-bottom: 14rem;
+  }
+}
+
+/* Short landscape viewports (e.g. phones on their side): keep the title inside the frame and clear of the trees */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero-title-wrap {
+    padding-top: 4.75rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .hero-tree {
+    height: 68%;
+  }
+
+  .hero-enter-hint {
+    display: none;
+  }
 }
 
 .hero-title-wrap {
   will-change: transform;
+}
+
+.hero-enter-link {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hero-title {
@@ -221,16 +332,16 @@
 }
 
 .hero-title-top {
-  font-size: clamp(0.95rem, 2.1vw, 1.85rem);
+  font-size: clamp(0.82rem, 1.5vw, 1.35rem);
   line-height: 1;
   letter-spacing: 0.36em;
   padding-left: 0.36em;
 }
 
 .hero-title-main {
-  font-size: clamp(2.05rem, 8.8vw, 8rem);
-  line-height: 0.94;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 5.8vw, 5rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
 }
 
 .hero-subtitle {
@@ -239,23 +350,28 @@
     0 1px 2px rgba(15, 12, 35, 0.7);
 }
 
+.hero-enter-hint {
+  text-shadow: 0 1px 6px rgba(15, 12, 35, 0.55);
+}
+
 .hero-bottom-fade {
-  height: 32%;
+  height: 17%;
   background: linear-gradient(
     to bottom,
     rgba(237, 247, 250, 0) 0%,
-    rgba(237, 247, 250, 0.42) 48%,
-    rgba(237, 247, 250, 0.9) 84%,
+    rgba(237, 247, 250, 0.3) 46%,
+    rgba(237, 247, 250, 0.88) 86%,
     #edf7fa 100%
   );
 }
 
 .dark .hero-bottom-fade {
+  height: 19%;
   background: linear-gradient(
     to bottom,
     rgba(9, 9, 11, 0) 0%,
-    rgba(9, 9, 11, 0.55) 48%,
-    rgba(9, 9, 11, 0.94) 84%,
+    rgba(9, 9, 11, 0.42) 46%,
+    rgba(9, 9, 11, 0.92) 86%,
     #09090b 100%
   );
 }
@@ -270,12 +386,67 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 
+/* Click-to-fly: camera pushes into the river, trees part outward, title rushes past */
+.hero-section[data-hero-flying="true"] .hero-bg {
+  transform-origin: 50% 62%;
+  transform: translate3d(0, 0, 0) scale(2.15) !important;
+  transition: transform 760ms cubic-bezier(0.42, 0, 0.2, 1);
+}
+
+.hero-section[data-hero-flying="true"] .hero-tree-left {
+  transform: translate3d(-62vw, 5vh, 0) scale(1.4) !important;
+  transition: transform 760ms cubic-bezier(0.42, 0, 0.2, 1);
+}
+
+.hero-section[data-hero-flying="true"] .hero-tree-right {
+  transform: translate3d(62vw, 5vh, 0) scale(1.4) !important;
+  transition: transform 760ms cubic-bezier(0.42, 0, 0.2, 1);
+}
+
+.hero-section[data-hero-flying="true"] .hero-title-wrap {
+  transform: translate3d(0, 0, 0) scale(1.3) !important;
+  opacity: 0;
+  transition:
+    transform 760ms cubic-bezier(0.42, 0, 0.2, 1),
+    opacity 540ms ease-out;
+}
+
+.hero-section[data-hero-flying="true"] .hero-scroll-cue,
+.hero-section[data-hero-flying="true"] .hero-bottom-fade {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
 @keyframes heroKenBurns {
   from {
     transform: scale(1.02) translate3d(0, 0, 0);
   }
   to {
     transform: scale(1.1) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+@keyframes heroShimmerA {
+  0%,
+  100% {
+    transform: translate3d(-1.8%, 0, 0) scale(1.04);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(1.5%, 0.5%, 0) scale(1.06);
+    opacity: 0.72;
+  }
+}
+
+@keyframes heroShimmerB {
+  0%,
+  100% {
+    transform: translate3d(1.6%, 0.4%, 0) scale(1.05);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(-1.3%, -0.4%, 0) scale(1.03);
+    opacity: 0.16;
   }
 }
 
@@ -286,6 +457,75 @@
   }
   50% {
     transform: translate3d(0, 4px, 0);
+  }
+}
+
+/* ── TASK-008: Brief Intro Story (#intro) ───────────────────────── */
+.intro-stage {
+  background-color: #edf7fa;
+  background-image:
+    radial-gradient(ellipse 58% 46% at 88% 48%, rgba(73, 140, 150, 0.14), transparent 72%),
+    radial-gradient(ellipse 52% 44% at 8% 84%, rgba(73, 140, 150, 0.18), transparent 74%),
+    linear-gradient(180deg, #edf7fa 0%, #e8f5f7 55%, #edf7fa 100%);
+}
+
+.dark .intro-stage {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 56% 46% at 86% 48%, rgba(73, 140, 150, 0.14), transparent 72%),
+    radial-gradient(ellipse 50% 44% at 10% 82%, rgba(118, 194, 189, 0.07), transparent 74%),
+    linear-gradient(180deg, #09090b 0%, #080f12 55%, #09090b 100%);
+}
+
+/* Warm afterglow carried over from the hero sunset; masked so the top edge stays flat */
+.intro-glow {
+  background: radial-gradient(ellipse 64% 96% at 50% 0%, rgba(255, 190, 128, 0.34), rgba(255, 190, 128, 0) 72%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
+}
+
+.dark .intro-glow {
+  background: radial-gradient(ellipse 64% 96% at 50% 0%, rgba(255, 156, 92, 0.16), rgba(255, 156, 92, 0) 72%);
+}
+
+.intro-chip {
+  border-color: rgba(73, 140, 150, 0.28);
+  background-color: rgba(255, 255, 255, 0.62);
+}
+
+.dark .intro-chip {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro-ready="true"] .intro-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+      opacity 620ms ease,
+      transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-intro-ready="true"][data-intro-visible="true"] .intro-reveal {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  [data-intro-ready="true"] .intro-reveal-2 {
+    transition-delay: 80ms;
+  }
+
+  [data-intro-ready="true"] .intro-reveal-3 {
+    transition-delay: 160ms;
+  }
+
+  [data-intro-ready="true"] .intro-reveal-4 {
+    transition-delay: 220ms;
+  }
+
+  [data-intro-ready="true"] .intro-reveal-5 {
+    transition-delay: 280ms;
   }
 }
 
@@ -490,11 +730,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-bg img {
+  .hero-bg-img {
     animation: heroKenBurns 30s ease-in-out infinite alternate;
   }
 
-  .hero-section[data-hero-visible="false"] .hero-bg img {
+  .hero-shimmer-a {
+    animation: heroShimmerA 9s ease-in-out infinite;
+  }
+
+  .hero-shimmer-b {
+    animation: heroShimmerB 13s ease-in-out infinite;
+  }
+
+  .hero-section[data-hero-visible="false"] .hero-bg-img,
+  .hero-section[data-hero-visible="false"] .hero-shimmer,
+  .hero-section[data-hero-flying="true"] .hero-bg-img,
+  .hero-section[data-hero-flying="true"] .hero-shimmer {
     animation-play-state: paused;
   }
 

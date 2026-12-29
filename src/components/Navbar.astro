@@ -340,8 +340,8 @@ const navLinks = [
     if (isHome) {
       if (hash === 'research' || hash === 'experience' || hash === 'journey' || hash === 'stack' || hash === 'projects') {
         currentId = 'projects';
-      } else if (hash === 'about' || hash === 'contact' || hash === 'home') {
-        currentId = hash;
+      } else if (hash === 'about' || hash === 'intro' || hash === 'contact' || hash === 'home') {
+        currentId = hash === 'intro' ? 'about' : hash;
       }
     }
 
@@ -360,21 +360,26 @@ const navLinks = [
     let observer: IntersectionObserver | null = null;
     if (isHome && 'IntersectionObserver' in window) {
       const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-section]'));
-      const ratios = new Map<string, number>();
+      // Track ratios per element, then aggregate by section id (e.g. #intro + #about both map to "about").
+      const elementRatios = new Map<Element, number>();
 
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const id = (entry.target as HTMLElement).dataset.navSection;
-            if (id) {
-              ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-            }
+            elementRatios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
           });
 
           if (window.scrollY < 72) {
             syncActivePill('home');
             return;
           }
+
+          const ratios = new Map<string, number>();
+          elementRatios.forEach((ratio, element) => {
+            const id = (element as HTMLElement).dataset.navSection;
+            if (!id) return;
+            ratios.set(id, Math.max(ratios.get(id) ?? 0, ratio));
+          });
 
           let bestId = '';
           let bestRatio = 0;

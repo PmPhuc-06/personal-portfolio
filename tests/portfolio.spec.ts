@@ -218,7 +218,7 @@ test('TASK-006 floating pill navbar renders 4 items with sliding indicator and A
   await expect(desktopNav.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute('data-active', 'true');
 });
 
-test('TASK-007 panoramic hero layers, preload, fixed navbar and reduced-motion fallback', async ({ page }) => {
+test('TASK-008 river hero layers, preload, fixed navbar and reduced-motion fallback', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openPage(page, '/', 'dark');
 
@@ -228,22 +228,41 @@ test('TASK-007 panoramic hero layers, preload, fixed navbar and reduced-motion f
   expect(heroBox!.width).toBeGreaterThanOrEqual(1280);
   expect(heroBox!.height).toBeGreaterThanOrEqual(799);
 
-  const bg = hero.locator('img[src="/images/hero-sunset-bg.webp"]');
+  const bg = hero.locator('img[src="/images/hero-river-bg.webp"]');
   await expect(bg).toBeVisible();
   await expect(bg).toHaveAttribute('fetchpriority', 'high');
-  await expect(hero.locator('img[src="/images/hero-skyline-fg.webp"]')).toBeVisible();
 
-  const preload = page.locator('link[rel="preload"][as="image"][href="/images/hero-sunset-bg.webp"]');
+  // Two screen-blended shimmer layers over the river.
+  await expect(hero.locator('[data-hero-shimmer]')).toHaveCount(2);
+  await expect(hero.locator('img[src="/images/hero-river-shimmer.webp"]')).toHaveCount(2);
+
+  // Foreground tree cutouts (anhcay.webp) are real images with the 1000:1080 layer ratio.
+  const treeLeft = hero.locator('[data-hero-tree-left]');
+  const treeRight = hero.locator('[data-hero-tree-right]');
+  await expect(treeLeft.locator('img[src="/images/hero-tree-left.webp"]')).toBeVisible();
+  await expect(treeRight.locator('img[src="/images/hero-tree-right.webp"]')).toBeVisible();
+  const leftBox = await treeLeft.boundingBox();
+  const rightBox = await treeRight.boundingBox();
+  expect(leftBox).not.toBeNull();
+  expect(rightBox).not.toBeNull();
+  expect(leftBox!.width / leftBox!.height).toBeCloseTo(1000 / 1080, 2);
+  expect(rightBox!.width / rightBox!.height).toBeCloseTo(1000 / 1080, 2);
+  expect(leftBox!.x).toBeLessThan(0);
+  expect(rightBox!.x + rightBox!.width).toBeGreaterThan(1280);
+  await expect(hero.locator('img[src="/images/hero-sunset-bg.webp"], img[src="/images/hero-skyline-fg.webp"]')).toHaveCount(0);
+
+  const preload = page.locator('link[rel="preload"][as="image"][href="/images/hero-river-bg.webp"]');
   await expect(preload).toHaveAttribute('fetchpriority', 'high');
-  await expect(preload).toHaveAttribute('imagesrcset', /hero-sunset-bg-1280\.webp 1280w/);
+  await expect(preload).toHaveAttribute('imagesrcset', /hero-river-bg-1280\.webp 1280w/);
 
   const heading = page.locator('#hero-heading');
   await expect(heading).toContainText('WELCOME TO');
   await expect(heading).toContainText('MY PORTFOLIO');
   await expect(hero).toContainText('MINH PHÚC · AI · SECURITY · BACKEND');
+  await expect(hero.locator('[data-hero-enter]')).toHaveAttribute('href', '#intro');
 
   const cue = page.getByTestId('hero-scroll-cue');
-  await expect(cue).toHaveAttribute('href', '#about');
+  await expect(cue).toHaveAttribute('href', '#intro');
   const cueBox = await cue.boundingBox();
   expect(cueBox!.width).toBeGreaterThanOrEqual(44);
   expect(cueBox!.height).toBeGreaterThanOrEqual(44);
@@ -251,14 +270,17 @@ test('TASK-007 panoramic hero layers, preload, fixed navbar and reduced-motion f
   const header = page.locator('header').first();
   expect(await header.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
 
-  // Reduced motion: parallax is disabled and transforms stay reset.
+  // Reduced motion: parallax, shimmer and tree push are disabled and transforms stay reset.
   await expect(hero).toHaveAttribute('data-motion', 'reduced');
   const transforms = await hero.evaluate((el) => ({
     bg: (el.querySelector('[data-hero-bg]') as HTMLElement).style.transform,
-    fg: (el.querySelector('[data-hero-fg]') as HTMLElement).style.transform,
+    treeLeft: (el.querySelector('[data-hero-tree-left]') as HTMLElement).style.transform,
+    treeRight: (el.querySelector('[data-hero-tree-right]') as HTMLElement).style.transform,
     title: (el.querySelector('[data-hero-title]') as HTMLElement).style.transform,
   }));
-  expect(transforms).toEqual({ bg: '', fg: '', title: '' });
+  expect(transforms).toEqual({ bg: '', treeLeft: '', treeRight: '', title: '' });
+  expect(await hero.locator('.hero-bg-img').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  expect(await hero.locator('.hero-shimmer-a').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 
   // Fixed header stays pinned while scrolling and the nav tracks About.
   await page.evaluate(() => window.scrollTo(0, 900));
@@ -269,7 +291,7 @@ test('TASK-007 panoramic hero layers, preload, fixed navbar and reduced-motion f
   await expect(page.locator('[data-nav-link="about"]')).toHaveAttribute('data-active', 'true');
 });
 
-test('TASK-007 hero parallax reacts to pointer and scroll when motion is allowed', async ({ page }) => {
+test('TASK-008 hero shimmer animates, trees push inward near center and parallax reacts to scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
@@ -279,18 +301,189 @@ test('TASK-007 hero parallax reacts to pointer and scroll when motion is allowed
   await expect(hero).toHaveAttribute('data-motion', 'active');
   const readTransform = (selector: string) =>
     hero.evaluate((el, sel) => (el.querySelector(sel) as HTMLElement).style.transform, selector);
+  const readTreeX = async (selector: string) => {
+    const transform = await readTransform(selector);
+    const match = transform.match(/translate3d\((-?[\d.]+)px/);
+    return match ? parseFloat(match[1]) : Number.NaN;
+  };
 
   await expect.poll(() => readTransform('[data-hero-bg]')).toContain('translate3d');
-  await expect.poll(() => readTransform('[data-hero-fg]')).toContain('translate3d');
+  await expect.poll(() => readTransform('[data-hero-tree-left]')).toContain('translate3d');
+  await expect.poll(() => readTransform('[data-hero-tree-right]')).toContain('translate3d');
 
+  // River shimmer layers run continuous CSS animations when motion is allowed.
+  await expect
+    .poll(() => hero.locator('.hero-shimmer-a').evaluate((el) => getComputedStyle(el).animationName))
+    .toBe('heroShimmerA');
+  await expect
+    .poll(() => hero.locator('.hero-shimmer-b').evaluate((el) => getComputedStyle(el).animationName))
+    .toBe('heroShimmerB');
+  await expect
+    .poll(() => hero.locator('.hero-bg-img').evaluate((el) => getComputedStyle(el).animationName))
+    .toBe('heroKenBurns');
+
+  // Rest state: trees are not pushed.
+  await expect.poll(async () => Math.abs(await readTreeX('[data-hero-tree-left]'))).toBeLessThan(1);
+
+  // Pointer near the viewport centre pushes both trees gently inward (toward each other).
+  await page.mouse.move(640, 400);
+  await expect.poll(() => readTreeX('[data-hero-tree-left]')).toBeGreaterThan(12);
+  await expect.poll(() => readTreeX('[data-hero-tree-right]')).toBeLessThan(-12);
+  const pushedLeft = await readTreeX('[data-hero-tree-left]');
+  const pushedRight = await readTreeX('[data-hero-tree-right]');
+  expect(pushedLeft).toBeLessThanOrEqual(56);
+  expect(pushedRight).toBeGreaterThanOrEqual(-56);
+  expect(await readTransform('[data-hero-tree-left]')).toMatch(/scale\(1\.0\d+\)/);
+
+  // Moving the pointer to a corner releases the push.
+  await page.mouse.move(24, 780);
+  await expect.poll(async () => Math.abs(await readTreeX('[data-hero-tree-left]'))).toBeLessThan(6);
+
+  // Parallax still reacts to pointer + scroll.
   await page.mouse.move(1050, 280);
   await expect.poll(() => readTransform('[data-hero-title]')).toContain('translate3d');
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(250);
   const titleBeforeScroll = await readTransform('[data-hero-title]');
   const bgBeforeScroll = await readTransform('[data-hero-bg]');
   await page.evaluate(() => window.scrollTo(0, 320));
   await expect.poll(() => readTransform('[data-hero-title]')).not.toBe(titleBeforeScroll);
   await expect.poll(() => readTransform('[data-hero-bg]')).not.toBe(bgBeforeScroll);
+});
+
+test('TASK-008 intro section introduces Minh Phúc with facts, chips, CTAs and nav mapping', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'light');
+
+  const hero = page.locator('#home');
+  const intro = page.getByTestId('intro-section');
+  await expect(intro).toBeVisible();
+  expect(await hero.evaluate((el) => {
+    let next = el.nextElementSibling;
+    while (next && next.tagName === 'SCRIPT') next = next.nextElementSibling;
+    return next?.id;
+  })).toBe('intro');
+  await expect(intro).toHaveAttribute('aria-labelledby', 'intro-heading');
+
+  const heading = page.locator('#intro-heading');
+  await expect(heading).toContainText("Hello, I'm");
+  await expect(heading).toContainText('Minh Phúc');
+  await expect(intro).toContainText('Nice to meet you');
+  await expect(intro).toContainText('A curious builder from Vietnam');
+
+  const cards = intro.locator('ul[aria-label="A few things about me"] > li');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator('h3')).toHaveText(['Curious by default', 'Calm under pressure', 'Off the clock']);
+
+  const chips = intro.locator('ul[aria-label="Quick facts"] > li');
+  await expect(chips).toHaveText(['Based in Vietnam', 'Coffee-powered', 'Sunset chaser', 'Lifelong learner']);
+
+  const primary = page.getByTestId('intro-primary-cta');
+  await expect(primary).toHaveAttribute('href', '#about');
+  await expect(primary).toContainText('More about me');
+  const secondary = page.getByTestId('intro-secondary-cta');
+  await expect(secondary).toHaveAttribute('href', '#contact');
+  await expect(secondary).toContainText("Let's talk");
+  for (const cta of [primary, secondary]) {
+    const box = await cta.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+
+  // Reduced motion: content is never hidden by the reveal (even before scrolling into view)
+  // and the section background matches the hero fade.
+  const reveal = await intro.locator('.intro-reveal').first().evaluate((el) => getComputedStyle(el).opacity);
+  expect(reveal).toBe('1');
+  const introBg = await intro.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(introBg).toBe('rgb(237, 247, 250)');
+
+  // Scrolling into #intro activates the About nav item (both #intro and #about map to "about").
+  await page.evaluate(() => document.getElementById('intro')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(intro).toHaveAttribute('data-intro-visible', 'true');
+  await expect(page.locator('[data-nav-link="about"]')).toHaveAttribute('data-active', 'true');
+});
+
+test('TASK-008 clicking the hero flies into the introduction and both triggers work', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+
+  const hero = page.locator('#home');
+  const intro = page.getByTestId('intro-section');
+  await expect(hero).toHaveAttribute('data-motion', 'active');
+  await expect(hero).toHaveAttribute('data-hero-flying', 'false');
+
+  // Click anywhere on the scene (outside the title link) → fly-in state, then instant jump to #intro.
+  await page.mouse.click(150, 420);
+  await expect(hero).toHaveAttribute('data-hero-flying', 'true');
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10);
+  const flyingBg = await hero.locator('[data-hero-bg]').evaluate((el) => getComputedStyle(el).transform);
+  expect(flyingBg).not.toBe('none');
+
+  await expect(page).toHaveURL(/#intro$/);
+  await expect.poll(() => page.evaluate(() => {
+    const el = document.getElementById('intro');
+    return el ? Math.abs(el.getBoundingClientRect().top) : 999;
+  })).toBeLessThan(4);
+  await expect(page.locator('#intro-heading')).toBeFocused();
+  await expect(hero).toHaveAttribute('data-hero-flying', 'false');
+  await expect(page.locator('[data-nav-link="about"]')).toHaveAttribute('data-active', 'true');
+  await expect(intro).toHaveAttribute('data-intro-visible', 'true');
+  await expect(page.locator('#intro-heading')).toBeVisible();
+  const introBg = await intro.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(introBg).toBe('rgb(9, 9, 11)');
+
+  // Scrolling back restores the hero; the title link triggers the same fly-in.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(async () => (await hero.boundingBox())!.y).toBeGreaterThan(-2);
+  await page.waitForTimeout(150);
+  await page.getByTestId('hero-enter-link').click();
+  await expect(hero).toHaveAttribute('data-hero-flying', 'true');
+  await expect(page).toHaveURL(/#intro$/);
+  await expect(hero).toHaveAttribute('data-hero-flying', 'false');
+  await expect(page.locator('#intro-heading')).toBeFocused();
+
+  // The scroll cue also flies in after scrolling back up.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(150);
+  await page.getByTestId('hero-scroll-cue').click();
+  await expect(hero).toHaveAttribute('data-hero-flying', 'true');
+  await expect(page).toHaveURL(/#intro$/);
+  await expect(hero).toHaveAttribute('data-hero-flying', 'false');
+  expect(errors).toEqual([]);
+});
+
+test('TASK-008 reduced motion jumps straight to #intro without fly-in or tree push', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'light');
+
+  const hero = page.locator('#home');
+  await expect(hero).toHaveAttribute('data-motion', 'reduced');
+
+  // Pointer near the centre must not push the trees under reduced motion.
+  await page.mouse.move(640, 400);
+  await page.waitForTimeout(250);
+  const treeTransforms = await hero.evaluate((el) => ({
+    left: (el.querySelector('[data-hero-tree-left]') as HTMLElement).style.transform,
+    right: (el.querySelector('[data-hero-tree-right]') as HTMLElement).style.transform,
+  }));
+  expect(treeTransforms).toEqual({ left: '', right: '' });
+
+  await page.mouse.click(640, 450);
+  await expect(page).toHaveURL(/#intro$/);
+  await expect(hero).toHaveAttribute('data-hero-flying', 'false');
+  await expect(page.locator('#intro-heading')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => {
+    const el = document.getElementById('intro');
+    return el ? Math.abs(el.getBoundingClientRect().top) : 999;
+  })).toBeLessThan(4);
+  const intro = page.getByTestId('intro-section');
+  await expect(intro).toHaveAttribute('data-intro-visible', 'true');
+  const reveal = await intro.locator('.intro-reveal').first().evaluate((el) => getComputedStyle(el).opacity);
+  expect(reveal).toBe('1');
 });
 
 test('TASK-007 about stage is a frameless 3-column cutout layout with stats and CTAs', async ({ page }) => {

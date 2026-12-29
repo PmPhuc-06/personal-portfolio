@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
+import IntroStory from '../components/IntroStory.astro';
 import AboutStack from '../components/AboutStack.astro';
 import FolderCards from '../components/FolderCards.astro';
 import PortfolioShowcase from '../components/PortfolioShowcase.astro';
@@ -17,6 +18,7 @@ import { portfolioData } from '../data/portfolio.ts';
   <Navbar isHome={true} />
   <main id="main-content" class="w-full">
     <Hero />
+    <IntroStory />
     <AboutStack />
     <div class="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
       <FolderCards />
