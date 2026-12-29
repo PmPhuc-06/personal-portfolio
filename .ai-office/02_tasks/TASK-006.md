@@ -1,6 +1,6 @@
 # TASK-006 — Visual & Interactive Redesign (Aqua/Teal Pastel & Cyber-AI Spotlight)
 
-- **Trạng thái**: `READY_FOR_REVIEW`
+- **Trạng thái**: `NEEDS_FIX`
 - **Phòng đảm nhận**: **Antigravity** thực thi UI/tương tác + **Codex** re-verify & đo Lighthouse Mobile median
 - **Phụ thuộc**: `TASK-003`, `TASK-005`
 - **Ưu tiên**: P1
@@ -21,3 +21,7 @@
 - [x] `npm run build`: `5 page(s) built`, `4` file font `.woff2`, `0` file CSS rời trong `dist/_astro/`.
 - [x] `npm run test:e2e`: **`33 passed` — 33/33 PASS 100%** (30 bài kiểm thử nền tảng từ `TASK-005` + 3 bài kiểm thử tương tác mới cho `TASK-006`).
 - [ ] Codex chạy re-verify độc lập + đo Lighthouse Mobile median (3–5 lần) sau redesign.
+
+## Re-verify độc lập
+33/33 E2E đạt. Lighthouse median Performance 69/70 và cleanup cần xử lý. Xem .ai-office/04_reviews/REVIEW-TASK-006.md.
+

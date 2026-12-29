@@ -90,6 +90,15 @@ export interface PortfolioData {
     role: string;
     heroBadge: string;
     heroFloatingBadges: string[];
+    aboutStage: {
+      eyebrow: string;
+      greeting: string;
+      headlinePrefix: string;
+      headlineHighlight: string;
+      description: string;
+      cvCtaLabel: string;
+      projectsCtaLabel: string;
+    };
     location: string;
     availability: string;
     email: string;
@@ -131,6 +140,16 @@ export const portfolioData: PortfolioData = {
       'AuditBERT-VN · 3,203 samples',
       'CEHv13 · 11 Recon Modules',
     ],
+    aboutStage: {
+      eyebrow: 'Profile',
+      greeting: "Hi, I'm Minh Phúc",
+      headlinePrefix: 'Research. Secure.',
+      headlineHighlight: 'Ship.',
+      description:
+        'I build applied NLP models, secure Python backends, reproducible tools — turning research questions into systems you can run.',
+      cvCtaLabel: 'Download CV (PDF)',
+      projectsCtaLabel: 'View Projects',
+    },
     location: 'Vietnam',
     availability: 'Open to internships & research collaborations',
     email: 'phucphamk6@gmail.com',

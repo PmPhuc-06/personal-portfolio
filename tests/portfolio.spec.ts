@@ -218,41 +218,219 @@ test('TASK-006 floating pill navbar renders 4 items with sliding indicator and A
   await expect(desktopNav.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute('data-active', 'true');
 });
 
-test('TASK-006 hero spotlight reveals Cyber-AI alter-ego via pointer and Cyber Scan toggle across swaps', async ({ page }) => {
+test('TASK-007 panoramic hero layers, preload, fixed navbar and reduced-motion fallback', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'dark');
+
+  const hero = page.locator('#home');
+  const heroBox = await hero.boundingBox();
+  expect(heroBox).not.toBeNull();
+  expect(heroBox!.width).toBeGreaterThanOrEqual(1280);
+  expect(heroBox!.height).toBeGreaterThanOrEqual(799);
+
+  const bg = hero.locator('img[src="/images/hero-sunset-bg.webp"]');
+  await expect(bg).toBeVisible();
+  await expect(bg).toHaveAttribute('fetchpriority', 'high');
+  await expect(hero.locator('img[src="/images/hero-skyline-fg.webp"]')).toBeVisible();
+
+  const preload = page.locator('link[rel="preload"][as="image"][href="/images/hero-sunset-bg.webp"]');
+  await expect(preload).toHaveAttribute('fetchpriority', 'high');
+  await expect(preload).toHaveAttribute('imagesrcset', /hero-sunset-bg-1280\.webp 1280w/);
+
+  const heading = page.locator('#hero-heading');
+  await expect(heading).toContainText('WELCOME TO');
+  await expect(heading).toContainText('MY PORTFOLIO');
+  await expect(hero).toContainText('MINH PHÚC · AI · SECURITY · BACKEND');
+
+  const cue = page.getByTestId('hero-scroll-cue');
+  await expect(cue).toHaveAttribute('href', '#about');
+  const cueBox = await cue.boundingBox();
+  expect(cueBox!.width).toBeGreaterThanOrEqual(44);
+  expect(cueBox!.height).toBeGreaterThanOrEqual(44);
+
+  const header = page.locator('header').first();
+  expect(await header.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');
+
+  // Reduced motion: parallax is disabled and transforms stay reset.
+  await expect(hero).toHaveAttribute('data-motion', 'reduced');
+  const transforms = await hero.evaluate((el) => ({
+    bg: (el.querySelector('[data-hero-bg]') as HTMLElement).style.transform,
+    fg: (el.querySelector('[data-hero-fg]') as HTMLElement).style.transform,
+    title: (el.querySelector('[data-hero-title]') as HTMLElement).style.transform,
+  }));
+  expect(transforms).toEqual({ bg: '', fg: '', title: '' });
+
+  // Fixed header stays pinned while scrolling and the nav tracks About.
+  await page.evaluate(() => window.scrollTo(0, 900));
+  const headerBox = await header.boundingBox();
+  expect(headerBox!.y).toBeGreaterThanOrEqual(0);
+  expect(headerBox!.y).toBeLessThanOrEqual(20);
+  await page.locator('[data-nav-link="about"]').click();
+  await expect(page.locator('[data-nav-link="about"]')).toHaveAttribute('data-active', 'true');
+});
+
+test('TASK-007 hero parallax reacts to pointer and scroll when motion is allowed', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  await page.goto('/');
+
+  const hero = page.locator('#home');
+  await expect(hero).toHaveAttribute('data-motion', 'active');
+  const readTransform = (selector: string) =>
+    hero.evaluate((el, sel) => (el.querySelector(sel) as HTMLElement).style.transform, selector);
+
+  await expect.poll(() => readTransform('[data-hero-bg]')).toContain('translate3d');
+  await expect.poll(() => readTransform('[data-hero-fg]')).toContain('translate3d');
+
+  await page.mouse.move(1050, 280);
+  await expect.poll(() => readTransform('[data-hero-title]')).toContain('translate3d');
+  await page.waitForTimeout(350);
+  const titleBeforeScroll = await readTransform('[data-hero-title]');
+  const bgBeforeScroll = await readTransform('[data-hero-bg]');
+  await page.evaluate(() => window.scrollTo(0, 320));
+  await expect.poll(() => readTransform('[data-hero-title]')).not.toBe(titleBeforeScroll);
+  await expect.poll(() => readTransform('[data-hero-bg]')).not.toBe(bgBeforeScroll);
+});
+
+test('TASK-007 about stage is a frameless 3-column cutout layout with stats and CTAs', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openPage(page, '/', 'light');
-  await expect(page.locator('#hero-heading')).toContainText('Research. Secure. Ship.');
 
-  const stage = page.getByTestId('hero-spotlight');
-  await expect(stage).toBeVisible();
-  await expect(stage.locator('img[src="/images/avatar-phuc.jpg"]')).toBeVisible();
-  await expect(stage.locator('img[src="/images/avatar-alter.webp"]')).toBeAttached();
+  const about = page.locator('#about');
+  await expect(about.getByRole('heading', { name: 'About Me' })).toBeVisible();
+  await expect(about).toContainText("Hi, I'm Minh Phúc");
+  await expect(about).toContainText(/Research\. Secure\.\s+Ship\./);
+  await expect(about).toContainText('applied NLP models, secure Python backends, reproducible tools');
 
+  const portrait = page.getByTestId('about-portrait');
+  const day = portrait.locator('img[src="/images/avatar-phuc-cutout.webp"]');
+  const alter = portrait.locator('img[src="/images/avatar-alter-cutout.webp"]');
+  await expect(day).toBeVisible();
+  await expect(day).toHaveAttribute('alt', /Minh Phúc/);
+  await expect(alter).toBeAttached();
+  await expect(about.locator('img[src="/images/avatar-phuc.jpg"], img[src="/images/avatar-alter.webp"]')).toHaveCount(0);
+  await expect(page.getByTestId('hero-spotlight')).toHaveCount(0);
+  expect(await portrait.evaluate((el) => getComputedStyle(el).maskImage)).toContain('linear-gradient');
+
+  const left = about.getByRole('heading', { name: "Hi, I'm Minh Phúc" });
+  const right = about.locator('p', { hasText: 'applied NLP models' });
+  const l = await left.boundingBox();
+  const c = await portrait.boundingBox();
+  const r = await right.boundingBox();
+  expect(l!.x + l!.width).toBeLessThanOrEqual(c!.x + 1);
+  expect(c!.x + c!.width).toBeLessThanOrEqual(r!.x + 1);
+
+  const cv = page.getByTestId('about-download-cv');
+  await expect(cv).toHaveAttribute('href', '/cv.pdf');
+  await expect(cv).toHaveAttribute('download', '');
+  await expect(cv).toContainText('Download CV (PDF)');
+  const projectsLink = page.getByTestId('about-view-projects');
+  await expect(projectsLink).toHaveAttribute('href', '#projects');
+  await expect(projectsLink).toContainText('View Projects');
+
+  const highlights = about.locator('ul[aria-label="Key highlights"] li');
+  await expect(highlights).toHaveText([
+    'ICIIT 2027 · Under Review',
+    'AuditBERT-VN · 3,203 samples',
+    'CEHv13 · 11 Recon Modules',
+  ]);
+  await expect(about).not.toContainText('Accepted');
+  await expect(about).not.toContainText('Paper ID');
+});
+
+test('TASK-007 about stacks on mobile and the Cyber-AI toggle works under reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openPage(page, '/', 'dark');
+
+  const about = page.locator('#about');
+  const left = about.getByRole('heading', { name: "Hi, I'm Minh Phúc" });
+  const cv = page.getByTestId('about-download-cv');
+  const portrait = page.getByTestId('about-portrait');
+  const right = about.locator('p', { hasText: 'applied NLP models' });
+  const l = await left.boundingBox();
+  const cvBox = await cv.boundingBox();
+  const c = await portrait.boundingBox();
+  const r = await right.boundingBox();
+  expect(l!.y + l!.height).toBeLessThanOrEqual(cvBox!.y + 1);
+  expect(cvBox!.y + cvBox!.height).toBeLessThanOrEqual(c!.y + 1);
+  expect(c!.y + c!.height).toBeLessThanOrEqual(r!.y + 1);
+
+  const toggle = page.getByTestId('cyber-scan-toggle');
+  const box = await toggle.boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(portrait).toHaveAttribute('data-cyber-active', 'true');
+  await expect(portrait.locator('.portrait-day-layer')).toHaveCSS('opacity', '0');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(portrait).toHaveAttribute('data-cyber-active', 'false');
+});
+
+test('TASK-007 about spotlight reveals Cyber-AI cutout via hover and rebinds after swaps', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  const stage = page.getByTestId('about-portrait');
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(150);
   const box = await stage.boundingBox();
   expect(box).not.toBeNull();
-  await page.mouse.move(box!.x + box!.width * 0.5, box!.y + box!.height * 0.35);
-  await expect.poll(async () => stage.evaluate((el) => getComputedStyle(el).getPropertyValue('--mx').trim())).not.toBe('');
+  await page.mouse.move(box!.x + box!.width * 0.5, box!.y + box!.height * 0.3);
+  await expect.poll(async () => stage.getAttribute('data-pointer-active')).toBe('true');
+  await expect
+    .poll(async () => stage.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--r'))))
+    .toBeGreaterThan(20);
+  const dayMask = await stage
+    .locator('.portrait-day-layer')
+    .evaluate((el) => getComputedStyle(el).maskImage);
+  expect(dayMask).toContain('radial-gradient');
 
   const scanBtn = page.getByTestId('cyber-scan-toggle');
-  const scanBox = await scanBtn.boundingBox();
-  expect(scanBox!.width).toBeGreaterThanOrEqual(44);
-  expect(scanBox!.height).toBeGreaterThanOrEqual(44);
-  await expect(scanBtn).toHaveAttribute('aria-pressed', 'false');
   await scanBtn.click();
   await expect(scanBtn).toHaveAttribute('aria-pressed', 'true');
   await expect(stage).toHaveAttribute('data-cyber-active', 'true');
-  await expect(stage.locator('[data-spotlight-hud]')).toContainText('CYBER_AI // ACTIVE');
+  await expect(stage.locator('.portrait-day-layer')).toHaveCSS('opacity', '0');
 
-  // Verify survival after two-way ClientRouter navigation
+  // Verify listeners rebind after two-way ClientRouter navigation.
   await page.locator('a[href="/projects/auditbert-vn"]').first().click();
   await expect(page).toHaveURL(/\/projects\/auditbert-vn\/?$/);
+  await expect(page.locator('#home')).toHaveCount(0);
   await page.getByRole('link', { name: 'Back to projects' }).click();
   await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page.locator('#home')).toHaveAttribute('data-motion', 'active');
 
-  const scanBtnAfter = page.getByTestId('cyber-scan-toggle');
-  await expect(scanBtnAfter).toHaveAttribute('aria-pressed', 'false');
-  await scanBtnAfter.click();
-  await expect(scanBtnAfter).toHaveAttribute('aria-pressed', 'true');
+  const stageAfter = page.getByTestId('about-portrait');
+  const scanAfter = page.getByTestId('cyber-scan-toggle');
+  await expect(scanAfter).toHaveAttribute('aria-pressed', 'false');
+  await scanAfter.click();
+  await expect(scanAfter).toHaveAttribute('aria-pressed', 'true');
+  await expect(stageAfter).toHaveAttribute('data-cyber-active', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('TASK-007 pointer spotlight stays inactive under reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openPage(page, '/', 'light');
+
+  const stage = page.getByTestId('about-portrait');
+  await page.evaluate(() => document.getElementById('about')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(150);
+  const box = await stage.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width * 0.5, box!.y + box!.height * 0.3);
+  await page.waitForTimeout(300);
+  await expect(stage).toHaveAttribute('data-pointer-active', 'false');
+  expect(await stage.evaluate((el) => el.style.getPropertyValue('--r'))).toBe('');
+  await expect(page.locator('.portrait-day-layer')).toHaveCSS('mask-image', 'none');
 });
 
 test('TASK-006 3D folder cards drive showcase tabs with full ARIA, touch targets, and ICIIT 2027 rules', async ({ page }) => {
