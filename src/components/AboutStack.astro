@@ -1,45 +1,349 @@
 ---
 import { portfolioData } from '../data/portfolio.ts';
 
-const { profile, skillGroups } = portfolioData;
+const { profile } = portfolioData;
+const about = profile.aboutStage;
+const highlights = profile.heroFloatingBadges;
 ---
 
 <section
   id="about"
+  data-nav-section="about"
   aria-labelledby="about-heading"
-  class="scroll-mt-20 border-t border-zinc-200 py-14 sm:py-20 dark:border-white/10"
+  class="about-stage relative isolate w-full overflow-hidden py-16 sm:py-20 lg:py-20"
 >
-  <div class="flex flex-col gap-2">
-    <p class="font-mono text-xs uppercase tracking-wider text-text-secondary">Profile</p>
-    <h2
-      id="about-heading"
-      class="font-semibold tracking-tight text-text-primary"
-      style="font-size: clamp(1.375rem, 2.5vw, 1.875rem); line-height: 1.2;"
+  <!-- Ambient topographic contour drift (GPU transform, paused for reduced motion) -->
+  <div aria-hidden="true" class="about-topo about-topo-a pointer-events-none absolute -inset-[14%] z-0"></div>
+  <div aria-hidden="true" class="about-topo about-topo-b pointer-events-none absolute -inset-[14%] z-0"></div>
+
+  <!-- Soft stage aura centred behind the portrait column -->
+  <div
+    aria-hidden="true"
+    class="about-aura pointer-events-none absolute top-1/2 left-1/2 z-0 h-[560px] w-[min(920px,120vw)] -translate-x-1/2 -translate-y-[42%]"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 xl:max-w-7xl">
+    <!-- Centred section title -->
+    <div class="text-center">
+      <p class="font-mono text-xs font-medium tracking-[0.22em] text-accent-blue uppercase">
+        {about.eyebrow}
+      </p>
+      <h2
+        id="about-heading"
+        class="mt-2 font-bold tracking-tight text-text-primary"
+        style="font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.1;"
+      >
+        About Me
+      </h2>
+    </div>
+
+    <!-- 3-column balanced stage (stacks vertically on mobile) -->
+    <div
+      class="mt-8 grid grid-cols-1 items-end gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(220px,250px)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(220px,250px)_minmax(0,0.8fr)] xl:gap-10"
     >
-      About &amp; Stack
-    </h2>
-  </div>
-
-  <div class="mt-5 max-w-[65ch] space-y-3 text-base leading-relaxed text-text-secondary">
-    {profile.about.map((sentence) => (
-      <p class="break-words">{sentence}</p>
-    ))}
-  </div>
-
-  <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-    {skillGroups.map((group) => (
-      <div class="min-w-0 rounded-xl border border-zinc-200 bg-bg-surface p-5 dark:border-white/10">
-        <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-text-primary">
-          {group.category}
+      <!-- LEFT COLUMN: Greeting, big headline, CV CTA -->
+      <div class="order-1 min-w-0 text-left lg:pb-12">
+        <h3
+          class="font-bold tracking-tight text-text-primary [overflow-wrap:anywhere]"
+          style="font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.08;"
+        >
+          {about.greeting}
         </h3>
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {group.items.map((item) => (
-            <li class="rounded-full border border-zinc-200 bg-bg-muted px-2.5 py-1 font-mono text-xs text-text-secondary dark:border-white/10">
-              {item}
+        <p
+          class="mt-3 font-bold tracking-tight text-text-primary"
+          style="font-size: clamp(2.05rem, 4.1vw, 3.4rem); line-height: 1.02;"
+        >
+          <span class="block">{about.headlinePrefix}</span>{' '}
+          <span
+            class="block bg-gradient-to-r from-[#1B6B78] via-[#498c96] to-[#2c8c85] bg-clip-text text-transparent dark:from-[#cbeff0] dark:via-[#76c2bd] dark:to-[#a2e0d7]"
+          >
+            {about.headlineHighlight}
+          </span>
+        </p>
+
+        <div class="mt-6 flex justify-start">
+          <a
+            href={profile.cvUrl}
+            download
+            data-testid="about-download-cv"
+            class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg shadow-[0_8px_22px_rgba(27,107,120,0.24)] transition-colors duration-200 hover:bg-accent-hover dark:shadow-[0_8px_24px_rgba(118,194,189,0.2)]"
+          >
+            <svg
+              class="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>{about.cvCtaLabel}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN: Frameless portrait cutout stage -->
+      <div
+        class="order-2 ml-auto flex w-full max-w-[232px] flex-col items-center sm:max-w-[260px] lg:mx-auto lg:max-w-[250px]"
+      >
+        <div class="relative w-full">
+          <!-- Soft glow behind the figure (separates silhouette from background) -->
+          <div aria-hidden="true" class="portrait-halo"></div>
+
+          <div
+            data-testid="about-portrait"
+            data-portrait-stage
+            data-cyber-active="false"
+            data-pointer-active="false"
+            class="portrait-stage relative z-10 aspect-[485/1100] w-full"
+          >
+            <!-- Bottom layer: Cyber-AI alter-ego cutout (pixel-aligned 1:1) -->
+            <picture class="pointer-events-none absolute inset-0 block h-full w-full select-none">
+              <source type="image/webp" srcset="/images/avatar-alter-cutout.webp" />
+              <img
+                src="/images/avatar-alter-cutout.webp"
+                alt=""
+                aria-hidden="true"
+                width="485"
+                height="1100"
+                loading="lazy"
+                decoding="async"
+                class="portrait-img"
+              />
+            </picture>
+
+            <!-- Top layer: Daylight cutout revealed around the radial spotlight -->
+            <picture
+              class="portrait-day-layer pointer-events-none absolute inset-0 block h-full w-full select-none"
+            >
+              <source type="image/webp" srcset="/images/avatar-phuc-cutout.webp" />
+              <img
+                src="/images/avatar-phuc-cutout.webp"
+                alt="Phạm Minh Phúc — Applied NLP, Python Backends, and Information Security"
+                width="485"
+                height="1100"
+                loading="lazy"
+                decoding="async"
+                class="portrait-img"
+              />
+            </picture>
+
+          </div>
+        </div>
+
+        <!-- Compact touch / keyboard toggle directly under the feet -->
+        <button
+          type="button"
+          data-testid="cyber-scan-toggle"
+          data-cyber-scan-toggle
+          aria-pressed="false"
+          aria-label="Toggle Cyber-AI portrait view"
+          class="about-toggle relative z-10 mt-4 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 py-2 font-mono text-xs font-medium transition-colors duration-200"
+        >
+          <span class="about-toggle-dot h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true"></span>
+          <span>Cyber-AI view</span>
+        </button>
+        <span data-cyber-status class="sr-only" aria-live="polite"></span>
+      </div>
+
+      <!-- RIGHT COLUMN: Direction statement, key highlights, projects CTA -->
+      <div class="order-3 min-w-0 text-left lg:pb-12">
+        <p class="text-base leading-relaxed text-text-secondary break-words sm:text-lg">
+          {about.description}
+        </p>
+
+        <ul aria-label="Key highlights" class="mt-6 flex flex-col items-start gap-2.5">
+          {highlights.map((item) => (
+            <li class="about-pill inline-flex max-w-full items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-[11px] font-medium text-text-primary break-words sm:text-xs">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+              <span class="min-w-0 break-words">{item}</span>
             </li>
           ))}
         </ul>
+
+        <div class="mt-6 flex justify-start">
+          <a
+            href="#projects"
+            data-testid="about-view-projects"
+            class="about-secondary-cta inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors duration-200"
+          >
+            <span>{about.projectsCtaLabel}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
-    ))}
+    </div>
   </div>
 </section>
+
+<script>
+  type PortraitWindow = typeof window & {
+    __pmphucPortraitCleanup?: () => void;
+    __pmphucPortraitSwapBound?: boolean;
+  };
+
+  const initAboutPortrait = (): void => {
+    const win = window as PortraitWindow;
+    const stage = document.querySelector<HTMLElement>('[data-portrait-stage]');
+
+    if (!stage) {
+      win.__pmphucPortraitCleanup?.();
+      win.__pmphucPortraitCleanup = undefined;
+      return;
+    }
+    if (stage.dataset.portraitBound === 'true') return;
+
+    win.__pmphucPortraitCleanup?.();
+    stage.dataset.portraitBound = 'true';
+
+    const toggleBtn = document.querySelector<HTMLButtonElement>('[data-cyber-scan-toggle]');
+    const statusEl = document.querySelector<HTMLElement>('[data-cyber-status]');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let targetR = 0;
+    let curX = 0;
+    let curY = 0;
+    let curR = 0;
+    let hasPosition = false;
+    let isPointerInside = false;
+    let isCyberPinned = stage.dataset.cyberActive === 'true';
+
+    const writeVars = (): void => {
+      stage.style.setProperty('--mx', `${curX.toFixed(1)}px`);
+      stage.style.setProperty('--my', `${curY.toFixed(1)}px`);
+      stage.style.setProperty('--r', `${Math.max(0, curR).toFixed(1)}px`);
+    };
+
+    const step = (): void => {
+      rafId = 0;
+      curX += (targetX - curX) * 0.18;
+      curY += (targetY - curY) * 0.18;
+      curR += (targetR - curR) * 0.18;
+
+      const settled =
+        Math.abs(targetX - curX) < 0.35 &&
+        Math.abs(targetY - curY) < 0.35 &&
+        Math.abs(targetR - curR) < 0.35;
+
+      if (settled) {
+        curX = targetX;
+        curY = targetY;
+        curR = targetR;
+      }
+
+      writeVars();
+
+      if (settled) {
+        if (curR <= 0.5 && !isPointerInside) {
+          stage.dataset.pointerActive = 'false';
+        }
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const schedule = (): void => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    const spotlightRadius = (): number => {
+      const rect = stage.getBoundingClientRect();
+      return Math.max(78, Math.min(150, rect.width * 0.42));
+    };
+
+    const onPointerMove = (event: PointerEvent): void => {
+      // Respect reduced motion: pointer spotlight only responds to the explicit toggle.
+      if (event.pointerType === 'touch' || motionQuery.matches) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+
+      if (!hasPosition) {
+        curX = x;
+        curY = y;
+        hasPosition = true;
+      }
+
+      targetX = x;
+      targetY = y;
+      targetR = spotlightRadius();
+
+      if (!isPointerInside) {
+        isPointerInside = true;
+        stage.dataset.pointerActive = 'true';
+      }
+
+      schedule();
+    };
+
+    const onPointerLeave = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
+      isPointerInside = false;
+      targetR = 0;
+      if (motionQuery.matches) {
+        stage.dataset.pointerActive = 'false';
+        return;
+      }
+      schedule();
+    };
+
+    const syncToggle = (announce = false): void => {
+      stage.dataset.cyberActive = isCyberPinned ? 'true' : 'false';
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', String(isCyberPinned));
+        toggleBtn.dataset.active = isCyberPinned ? 'true' : 'false';
+      }
+      if (announce && statusEl) {
+        statusEl.textContent = isCyberPinned
+          ? 'Cyber-AI portrait active'
+          : 'Daylight portrait active';
+      }
+    };
+
+    const onToggleClick = (): void => {
+      isCyberPinned = !isCyberPinned;
+      syncToggle(true);
+    };
+
+    stage.addEventListener('pointermove', onPointerMove);
+    stage.addEventListener('pointerleave', onPointerLeave);
+    toggleBtn?.addEventListener('click', onToggleClick);
+    syncToggle(false);
+
+    win.__pmphucPortraitCleanup = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerleave', onPointerLeave);
+      toggleBtn?.removeEventListener('click', onToggleClick);
+      stage.dataset.portraitBound = 'false';
+    };
+  };
+
+  const win = window as PortraitWindow;
+  if (!win.__pmphucPortraitSwapBound) {
+    win.__pmphucPortraitSwapBound = true;
+    document.addEventListener('astro:page-load', initAboutPortrait);
+    document.addEventListener('astro:after-swap', initAboutPortrait);
+    document.addEventListener('astro:before-swap', () => {
+      win.__pmphucPortraitCleanup?.();
+      win.__pmphucPortraitCleanup = undefined;
+    });
+  }
+  initAboutPortrait();
+</script>

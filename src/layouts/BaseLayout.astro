@@ -8,9 +8,10 @@ interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
+  preloadHeroImage?: boolean;
 }
 
-const { title, description, canonicalPath } = Astro.props;
+const { title, description, canonicalPath, preloadHeroImage = false } = Astro.props;
 const canonicalUrl = Astro.site
   ? new URL(canonicalPath ?? Astro.url.pathname, Astro.site).toString()
   : undefined;
@@ -42,6 +43,17 @@ const personJsonLd = {
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#EDF7FA" />
     <link rel="preload" href={interLatinWoff2} as="font" type="font/woff2" crossorigin />
+    {preloadHeroImage && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/webp"
+        href="/images/hero-river-bg.webp"
+        imagesrcset="/images/hero-river-bg-1280.webp 1280w, /images/hero-river-bg.webp 1920w"
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}

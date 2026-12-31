@@ -1,0 +1,180 @@
+---
+import { portfolioData } from '../data/portfolio.ts';
+
+const { profile } = portfolioData;
+const intro = profile.introStage;
+const factIcons = [
+  // curious / sparkle-compass
+  'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z',
+  // calm / shield-check
+  'M12 3 5 6v5c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6l-7-3ZM9 12l2 2 4-4',
+  // off the clock / sunset over the lake
+  'M4 18h16M7.5 18a4.5 4.5 0 0 1 9 0M12 4v3M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8M9 21h6',
+];
+---
+
+<section
+  id="intro"
+  data-testid="intro-section"
+  data-nav-section="about"
+  data-intro-stage
+  data-intro-ready="false"
+  data-intro-visible="false"
+  aria-labelledby="intro-heading"
+  class="intro-stage relative isolate w-full overflow-hidden py-20 sm:py-24 lg:py-28"
+>
+  <!-- Ambient topographic contour drift (paused for reduced motion) -->
+  <div aria-hidden="true" class="about-topo about-topo-a pointer-events-none absolute -inset-[14%] z-0"></div>
+  <div aria-hidden="true" class="about-topo about-topo-b pointer-events-none absolute -inset-[14%] z-0"></div>
+  <!-- Warm afterglow carried over from the hero sunset -->
+  <div aria-hidden="true" class="intro-glow pointer-events-none absolute inset-x-0 top-0 z-0 h-72"></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="intro-reveal intro-reveal-1 font-mono text-xs font-medium tracking-[0.22em] text-accent-blue uppercase">
+        {intro.eyebrow}
+      </p>
+      <h2
+        id="intro-heading"
+        tabindex="-1"
+        class="intro-reveal intro-reveal-1 mt-3 font-bold tracking-tight text-text-primary [overflow-wrap:anywhere] outline-none"
+        style="font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.06;"
+      >
+        {intro.headingLead}{' '}
+        <span
+          class="bg-gradient-to-r from-[#1B6B78] via-[#498c96] to-[#2c8c85] bg-clip-text text-transparent dark:from-[#cbeff0] dark:via-[#76c2bd] dark:to-[#a2e0d7]"
+        >
+          {intro.headingHighlight}
+        </span>
+      </h2>
+      <p class="intro-reveal intro-reveal-2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-text-primary break-words sm:text-lg">
+        {intro.lead}
+      </p>
+      <p class="intro-reveal intro-reveal-2 mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-text-secondary break-words sm:text-base">
+        {intro.secondary}
+      </p>
+    </div>
+
+    <ul aria-label="A few things about me" class="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3">
+      {intro.facts.map((fact, index) => (
+        <li
+          class:list={[
+            'intro-card intro-reveal glass-card flex h-full flex-col rounded-2xl p-5 text-left',
+            `intro-reveal-${index + 3}`,
+          ]}
+        >
+          <span
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent-blue"
+            aria-hidden="true"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d={factIcons[index] ?? factIcons[0]} />
+            </svg>
+          </span>
+          <h3 class="mt-4 text-base font-semibold text-text-primary">{fact.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-secondary break-words">{fact.body}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="intro-reveal intro-reveal-4 mt-8 flex flex-col items-center gap-5">
+      <ul aria-label="Quick facts" class="flex flex-wrap items-center justify-center gap-2">
+        {intro.chips.map((chip) => (
+          <li class="intro-chip inline-flex items-center rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium text-text-secondary sm:text-xs">
+            {chip}
+          </li>
+        ))}
+      </ul>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a
+          href={intro.primaryCtaHref}
+          data-testid="intro-primary-cta"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg shadow-[0_8px_22px_rgba(27,107,120,0.24)] transition-colors duration-200 hover:bg-accent-hover dark:shadow-[0_8px_24px_rgba(118,194,189,0.2)]"
+        >
+          <span>{intro.primaryCtaLabel}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href={intro.secondaryCtaHref}
+          data-testid="intro-secondary-cta"
+          class="about-secondary-cta inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors duration-200"
+        >
+          <span>{intro.secondaryCtaLabel}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type IntroWindow = typeof window & {
+    __pmphucIntroCleanup?: () => void;
+    __pmphucIntroBound?: boolean;
+  };
+
+  const initIntroReveal = (): void => {
+    const win = window as IntroWindow;
+    const stage = document.querySelector<HTMLElement>('[data-intro-stage]');
+
+    if (!stage) {
+      win.__pmphucIntroCleanup?.();
+      win.__pmphucIntroCleanup = undefined;
+      return;
+    }
+    if (stage.dataset.introBound === 'true') return;
+
+    win.__pmphucIntroCleanup?.();
+    stage.dataset.introBound = 'true';
+    stage.dataset.introReady = 'true';
+
+    let observer: IntersectionObserver | null = null;
+
+    const show = (): void => {
+      stage.dataset.introVisible = 'true';
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry?.isIntersecting) {
+            show();
+            observer?.disconnect();
+            observer = null;
+          }
+        },
+        { threshold: 0.18 },
+      );
+      observer.observe(stage);
+    } else {
+      show();
+    }
+
+    win.__pmphucIntroCleanup = () => {
+      observer?.disconnect();
+      observer = null;
+      stage.dataset.introBound = 'false';
+    };
+  };
+
+  const win = window as IntroWindow;
+  if (!win.__pmphucIntroBound) {
+    win.__pmphucIntroBound = true;
+    document.addEventListener('astro:page-load', initIntroReveal);
+    document.addEventListener('astro:after-swap', initIntroReveal);
+    document.addEventListener('astro:before-swap', () => {
+      win.__pmphucIntroCleanup?.();
+      win.__pmphucIntroCleanup = undefined;
+    });
+  }
+  initIntroReveal();
+</script>
