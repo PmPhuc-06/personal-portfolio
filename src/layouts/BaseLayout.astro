@@ -2,6 +2,7 @@
 import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import OceanAtmosphere from '../components/OceanAtmosphere.astro';
 import { portfolioData } from '../data/portfolio.ts';
 
 interface Props {
@@ -143,6 +144,7 @@ const personJsonLd = {
     <ClientRouter />
   </head>
   <body class="bg-bg-primary text-text-primary antialiased">
+    <OceanAtmosphere />
     <slot />
   </body>
 </html>

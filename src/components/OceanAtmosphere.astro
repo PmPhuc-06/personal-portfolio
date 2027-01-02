@@ -1,0 +1,824 @@
+---
+/**
+ * Shared Ocean Atmosphere layer:
+ * 1. Scroll-linked water depth color (surface aqua -> deep marine/abyssal blue).
+ * 2. Soft viewport vignette (pointer-events: none, GPU opacity only).
+ * 3. Single shared 2D Canvas for Click-to-Dive bubbles & scroll edge foam.
+ */
+---
+
+<div
+  data-ocean-root
+  data-ocean-diving="false"
+  aria-hidden="true"
+  class="ocean-atmosphere pointer-events-none fixed inset-0 z-40 overflow-hidden"
+>
+  <div class="ocean-vignette pointer-events-none absolute inset-0"></div>
+  <canvas
+    data-ocean-canvas
+    data-ocean-loop="idle"
+    class="pointer-events-none block h-full w-full"
+  ></canvas>
+</div>
+
+<script>
+  /**
+   * Easy-to-tune ocean parameters (thông số dễ chỉnh)
+   */
+  const OCEAN_CONFIG = {
+    diveDurationMs: 2000,
+    bubblesDesktop: [25, 40] as const,
+    bubblesMobile: [12, 20] as const,
+    bubbleSizePx: [4, 18] as const,
+    bubbleSpeedPxPerSec: [64, 162] as const,
+    bubbleOpacity: [0.22, 0.54] as const,
+    bubbleLifetimeMs: [1350, 2250] as const,
+    foamMaxCount: 60,
+    foamEdgeDesktopPx: 48,
+    foamEdgeMobilePx: 12,
+    foamSizePx: [2, 6] as const,
+    foamLifetimeMs: [560, 960] as const, // dissolves within ~1s after scroll stops
+    mobileBreakpointPx: 768,
+    maxDpr: 2,
+    reducedMotionDepthScale: 0.24,
+    reducedMotionClickBoost: 0.22,
+  };
+
+  interface BubbleParticle {
+    x: number;
+    y: number;
+    radius: number;
+    vy: number;
+    swayAmp: number;
+    swayFreq: number;
+    phase: number;
+    maxAlpha: number;
+    ageMs: number;
+    delayMs: number;
+    lifeMs: number;
+    tintAqua: boolean;
+  }
+
+  interface FoamParticle {
+    x: number;
+    y: number;
+    radius: number;
+    vy: number;
+    vx: number;
+    maxAlpha: number;
+    ageMs: number;
+    lifeMs: number;
+    tintAqua: boolean;
+  }
+
+  interface OceanDebugSnapshot {
+    depth: number;
+    rawDepth: number;
+    bubbleCount: number;
+    foamCount: number;
+    rafActive: boolean;
+    autoScrolling: boolean;
+    dpr: number;
+    viewportWidth: number;
+    foamBoundsOk: boolean;
+  }
+
+  type OceanWindow = typeof window & {
+    __pmphucOceanCleanup?: () => void;
+    __pmphucOceanSwapBound?: boolean;
+    __pmphucOceanDebug?: () => OceanDebugSnapshot;
+  };
+
+  const clamp = (value: number, min: number, max: number): number =>
+    Math.min(max, Math.max(min, value));
+
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+  const randRange = (min: number, max: number): number => min + Math.random() * (max - min);
+
+  const randInt = (min: number, max: number): number =>
+    Math.floor(min + Math.random() * (max - min + 1));
+
+  const easeInOutCubic = (t: number): number =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const mixRgb = (
+    c1: readonly [number, number, number],
+    c2: readonly [number, number, number],
+    t: number,
+  ): string => {
+    const r = Math.round(lerp(c1[0], c2[0], t));
+    const g = Math.round(lerp(c1[1], c2[1], t));
+    const b = Math.round(lerp(c1[2], c2[2], t));
+    return `rgb(${r}, ${g}, ${b})`;
+  };
+
+  const mixPiecewiseRgb = (
+    stops: readonly (readonly [number, readonly [number, number, number]])[],
+    t: number,
+  ): string => {
+    const clamped = clamp(t, 0, 1);
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [t0, c0] = stops[i];
+      const [t1, c1] = stops[i + 1];
+      if (clamped <= t1) {
+        const localT = t1 > t0 ? (clamped - t0) / (t1 - t0) : 0;
+        return mixRgb(c0, c1, localT);
+      }
+    }
+    const last = stops[stops.length - 1][1];
+    return `rgb(${last[0]}, ${last[1]}, ${last[2]})`;
+  };
+
+  // Light mode ocean stops: pale surface water (#EDF7FA) -> lagoon aqua -> deep marine blue (#349FC3)
+  // Every stop maintains WCAG AA (>= 4.7:1) with the paired deep-navy ink stops below.
+  const LIGHT_BG_STOPS = [
+    [0.0, [237, 247, 250]],
+    [0.35, [180, 228, 240]],
+    [0.72, [92, 188, 218]],
+    [1.0, [54, 164, 200]],
+  ] as const;
+
+  // Dark mode ocean stops: surface dark (#09090B) -> surface-dive teal (#0D3546) -> abyssal midnight (#03101D)
+  const DARK_BG_STOPS = [
+    [0.0, [9, 9, 11]],
+    [0.25, [12, 46, 62]],
+    [0.72, [6, 28, 44]],
+    [1.0, [3, 15, 27]],
+  ] as const;
+
+  const initOceanAtmosphere = (): void => {
+    const win = window as OceanWindow;
+    const rootEl = document.querySelector<HTMLElement>('[data-ocean-root]');
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-ocean-canvas]');
+
+    if (!rootEl || !canvas) {
+      win.__pmphucOceanCleanup?.();
+      win.__pmphucOceanCleanup = undefined;
+      return;
+    }
+    if (rootEl.dataset.oceanBound === 'true') return;
+
+    win.__pmphucOceanCleanup?.();
+    rootEl.dataset.oceanBound = 'true';
+
+    const ctx = canvas.getContext('2d');
+    const docEl = document.documentElement;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const bubbles: BubbleParticle[] = [];
+    const foam: FoamParticle[] = [];
+
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+    let currentDpr = Math.min(window.devicePixelRatio || 1, OCEAN_CONFIG.maxDpr);
+
+    let rafId = 0;
+    let lastFrameTime = 0;
+    let lastScrollY = window.scrollY;
+    let rawDepth = 0;
+    let appliedDepth = -1;
+    let appliedIsDark: boolean | null = null;
+    let reducedClickBoost = 0;
+
+    // Auto-scroll state for Click-to-Dive
+    let isAutoScrolling = false;
+    let diveStartTime = 0;
+    let diveStartScrollY = 0;
+    let diveTargetScrollY = 0;
+    let expectedProgrammaticY = window.scrollY;
+    let prevProgrammaticY = window.scrollY;
+
+    const syncLoopAttr = (active: boolean): void => {
+      const next = active ? 'running' : 'idle';
+      if (canvas.dataset.oceanLoop !== next) {
+        canvas.dataset.oceanLoop = next;
+      }
+    };
+
+    const syncDivingAttr = (diving: boolean): void => {
+      const next = diving ? 'true' : 'false';
+      if (rootEl.dataset.oceanDiving !== next) {
+        rootEl.dataset.oceanDiving = next;
+      }
+    };
+
+    const resizeCanvas = (): void => {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      currentDpr = Math.min(window.devicePixelRatio || 1, OCEAN_CONFIG.maxDpr);
+      const targetW = Math.max(1, Math.floor(viewportWidth * currentDpr));
+      const targetH = Math.max(1, Math.floor(viewportHeight * currentDpr));
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx?.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+
+      // Clamp any existing edge foam to new viewport edges
+      const edgeMax =
+        viewportWidth < OCEAN_CONFIG.mobileBreakpointPx
+          ? OCEAN_CONFIG.foamEdgeMobilePx
+          : OCEAN_CONFIG.foamEdgeDesktopPx;
+      for (let i = 0; i < foam.length; i++) {
+        const p = foam[i];
+        const onRight = p.x > viewportWidth * 0.5;
+        const minX = onRight ? viewportWidth - edgeMax + p.radius : p.radius;
+        const maxX = onRight ? viewportWidth - p.radius : edgeMax - p.radius;
+        p.x = clamp(p.x, minX, Math.max(minX, maxX));
+      }
+    };
+
+    const computeRawDepth = (scrollY: number): number => {
+      if (scrollY <= 4) return 0;
+
+      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const introEl = document.getElementById('intro');
+
+      if (!introEl) {
+        return clamp(scrollY / maxScroll, 0, 1);
+      }
+
+      const introTop = introEl.offsetTop;
+      const surfaceEnd = introTop + 6;
+      if (scrollY <= surfaceEnd) {
+        return 0;
+      }
+
+      const nextSection = resolveDiveTargetSection(introEl);
+      const nextTop = nextSection
+        ? nextSection.offsetTop
+        : introTop + Math.max(480, window.innerHeight);
+      const diveAnchor = Math.min(maxScroll, Math.max(surfaceEnd + 160, nextTop));
+
+      if (scrollY <= diveAnchor) {
+        const t = (scrollY - surfaceEnd) / Math.max(1, diveAnchor - surfaceEnd);
+        return clamp(t * 0.82, 0, 0.82);
+      }
+
+      if (maxScroll <= diveAnchor + 8) {
+        return 1;
+      }
+
+      const deepT = (scrollY - diveAnchor) / Math.max(1, maxScroll - diveAnchor);
+      return clamp(0.82 + deepT * 0.18, 0.82, 1);
+    };
+
+    const applyDepthVariables = (force = false): void => {
+      const scrollY = window.scrollY;
+      if (scrollY <= 8 && reducedClickBoost > 0) {
+        reducedClickBoost = 0;
+      }
+
+      rawDepth = computeRawDepth(scrollY);
+      const effectiveDepth = motionQuery.matches
+        ? clamp(rawDepth * OCEAN_CONFIG.reducedMotionDepthScale + reducedClickBoost, 0, 0.36)
+        : rawDepth;
+
+      const isDark = docEl.classList.contains('dark');
+      if (!force && Math.abs(effectiveDepth - appliedDepth) < 0.003 && isDark === appliedIsDark) {
+        return;
+      }
+
+      appliedDepth = effectiveDepth;
+      appliedIsDark = isDark;
+
+      const bg = isDark
+        ? mixPiecewiseRgb(DARK_BG_STOPS, effectiveDepth)
+        : mixPiecewiseRgb(LIGHT_BG_STOPS, effectiveDepth);
+
+      docEl.style.setProperty('--ocean-depth', effectiveDepth.toFixed(4));
+      docEl.style.setProperty('--ocean-bg', bg);
+      docEl.style.setProperty(
+        '--ocean-vignette-opacity',
+        (isDark ? lerp(0.24, 0.62, effectiveDepth) : lerp(0.14, 0.44, effectiveDepth)).toFixed(3),
+      );
+
+      if (isDark) {
+        docEl.style.removeProperty('--ocean-ink-primary');
+        docEl.style.removeProperty('--ocean-ink-secondary');
+        docEl.style.removeProperty('--ocean-ink-accent');
+        docEl.style.removeProperty('--ocean-grad-from');
+        docEl.style.removeProperty('--ocean-grad-via');
+        docEl.style.removeProperty('--ocean-grad-to');
+      } else {
+        // Deepen bare ocean ink smoothly as water deepens so WCAG AA (>= 5.0:1) holds everywhere
+        docEl.style.setProperty(
+          '--ocean-ink-primary',
+          mixRgb([15, 23, 42], [4, 12, 22], effectiveDepth),
+        );
+        docEl.style.setProperty(
+          '--ocean-ink-secondary',
+          mixRgb([61, 79, 99], [8, 23, 37], effectiveDepth),
+        );
+        docEl.style.setProperty(
+          '--ocean-ink-accent',
+          mixRgb([20, 90, 102], [5, 38, 50], effectiveDepth),
+        );
+        docEl.style.setProperty(
+          '--ocean-grad-from',
+          mixRgb([27, 107, 120], [5, 38, 52], effectiveDepth),
+        );
+        docEl.style.setProperty(
+          '--ocean-grad-via',
+          mixRgb([46, 118, 128], [8, 54, 68], effectiveDepth),
+        );
+        docEl.style.setProperty(
+          '--ocean-grad-to',
+          mixRgb([34, 116, 110], [6, 48, 46], effectiveDepth),
+        );
+      }
+    };
+
+    const resolveDiveTargetSection = (introEl: HTMLElement): HTMLElement | null => {
+      let sibling = introEl.nextElementSibling;
+      while (sibling) {
+        if (
+          sibling instanceof HTMLElement &&
+          !sibling.matches('script, style, template')
+        ) {
+          return sibling;
+        }
+        sibling = sibling.nextElementSibling;
+      }
+      return document.getElementById('about');
+    };
+
+    const spawnDiveBubbles = (): void => {
+      if (motionQuery.matches) return;
+      const isMobile = viewportWidth < OCEAN_CONFIG.mobileBreakpointPx;
+      const [minCount, maxCount] = isMobile
+        ? OCEAN_CONFIG.bubblesMobile
+        : OCEAN_CONFIG.bubblesDesktop;
+      const count = randInt(minCount, maxCount);
+
+      const [minSize, maxSize] = OCEAN_CONFIG.bubbleSizePx;
+      const [minSpeed, maxSpeed] = OCEAN_CONFIG.bubbleSpeedPxPerSec;
+      const [minAlpha, maxAlpha] = OCEAN_CONFIG.bubbleOpacity;
+      const [minLife, maxLife] = OCEAN_CONFIG.bubbleLifetimeMs;
+
+      for (let i = 0; i < count; i++) {
+        const diameter = randRange(minSize, maxSize);
+        const radius = diameter * 0.5;
+        // Larger bubbles rise slightly faster for natural buoyancy
+        const sizeRatio = (diameter - minSize) / Math.max(1, maxSize - minSize);
+        const speed = lerp(minSpeed, maxSpeed, clamp(sizeRatio * 0.65 + Math.random() * 0.35, 0, 1));
+
+        bubbles.push({
+          x: randRange(Math.max(16, viewportWidth * 0.06), Math.min(viewportWidth - 16, viewportWidth * 0.94)),
+          y: randRange(viewportHeight * 0.52, viewportHeight + 28),
+          radius,
+          vy: -speed,
+          swayAmp: randRange(6, 20),
+          swayFreq: randRange(1.8, 3.8),
+          phase: randRange(0, Math.PI * 2),
+          maxAlpha: randRange(minAlpha, maxAlpha),
+          ageMs: 0,
+          delayMs: randRange(0, 520),
+          lifeMs: randRange(minLife, maxLife),
+          tintAqua: Math.random() > 0.45,
+        });
+      }
+    };
+
+    const spawnScrollFoam = (deltaY: number): void => {
+      if (motionQuery.matches || document.hidden) return;
+      const absDelta = Math.abs(deltaY);
+      if (absDelta < 1.5) return;
+
+      // More particles when scrolling faster, strictly bounded by foamMaxCount (60)
+      const desired = clamp(Math.ceil(absDelta / 16), 1, 8);
+      const isMobile = viewportWidth < OCEAN_CONFIG.mobileBreakpointPx;
+      const edgeWidth = isMobile
+        ? OCEAN_CONFIG.foamEdgeMobilePx
+        : OCEAN_CONFIG.foamEdgeDesktopPx;
+      const [minSize, maxSize] = OCEAN_CONFIG.foamSizePx;
+      const [minLife, maxLife] = OCEAN_CONFIG.foamLifetimeMs;
+
+      // Drift opposite to scroll direction: scroll down (deltaY > 0) -> foam drifts up (vy < 0)
+      const driftSign = deltaY > 0 ? -1 : 1;
+      const speedBoost = clamp(absDelta * 1.35, 26, 175);
+
+      for (let i = 0; i < desired; i++) {
+        const diameter = randRange(minSize, maxSize);
+        const radius = diameter * 0.5;
+        const onRight = Math.random() >= 0.5;
+
+        const minX = onRight ? viewportWidth - edgeWidth + radius : radius;
+        const maxX = onRight ? viewportWidth - radius : edgeWidth - radius;
+        const safeX = clamp(randRange(minX, Math.max(minX, maxX)), minX, Math.max(minX, maxX));
+
+        const particle: FoamParticle = {
+          x: safeX,
+          y: randRange(12, Math.max(24, viewportHeight - 12)),
+          radius,
+          vy: driftSign * (speedBoost * randRange(0.55, 1.15)),
+          vx: (onRight ? -1 : 1) * randRange(-2, 4),
+          maxAlpha: randRange(0.24, 0.58),
+          ageMs: 0,
+          lifeMs: randRange(minLife, maxLife),
+          tintAqua: Math.random() > 0.5,
+        };
+
+        if (foam.length >= OCEAN_CONFIG.foamMaxCount) {
+          // Recycle oldest particle so total never exceeds 60
+          foam.shift();
+        }
+        foam.push(particle);
+      }
+
+      ensureLoop();
+    };
+
+    const stopAutoScroll = (): void => {
+      if (!isAutoScrolling) return;
+      isAutoScrolling = false;
+      if (bubbles.length === 0) {
+        syncDivingAttr(false);
+      }
+    };
+
+    const clearCanvasAndStop = (): void => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastFrameTime = 0;
+      ctx?.clearRect(0, 0, viewportWidth, viewportHeight);
+      syncLoopAttr(false);
+      if (!isAutoScrolling) {
+        syncDivingAttr(false);
+      }
+    };
+
+    const drawFrame = (now: number): void => {
+      rafId = 0;
+
+      if (document.hidden || motionQuery.matches) {
+        stopAutoScroll();
+        bubbles.length = 0;
+        foam.length = 0;
+        clearCanvasAndStop();
+        return;
+      }
+
+      const dtMs = lastFrameTime > 0 ? clamp(now - lastFrameTime, 1, 64) : 16.67;
+      const dtSec = dtMs * 0.001;
+      lastFrameTime = now;
+
+      // 1. Update Click-to-Dive smooth auto-scroll (~2s)
+      if (isAutoScrolling) {
+        const elapsed = now - diveStartTime;
+        const progress = clamp(elapsed / OCEAN_CONFIG.diveDurationMs, 0, 1);
+        const eased = easeInOutCubic(progress);
+        const nextY = Math.round(lerp(diveStartScrollY, diveTargetScrollY, eased));
+
+        prevProgrammaticY = expectedProgrammaticY;
+        expectedProgrammaticY = nextY;
+        window.scrollTo({ top: nextY, behavior: 'instant' });
+        applyDepthVariables();
+
+        if (progress >= 1) {
+          isAutoScrolling = false;
+          if (window.location.hash !== '#about' && document.getElementById('about')) {
+            window.history.replaceState(null, '', '#about');
+          }
+        }
+      }
+
+      // 2. Render particles on the single shared 2D Canvas
+      if (ctx) {
+        ctx.clearRect(0, 0, viewportWidth, viewportHeight);
+        const isDark = docEl.classList.contains('dark');
+
+        // Update & draw Click-to-Dive bubbles
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          if (b.delayMs > 0) {
+            b.delayMs -= dtMs;
+            continue;
+          }
+
+          b.ageMs += dtMs;
+          if (b.ageMs >= b.lifeMs || b.y + b.radius < -12) {
+            bubbles.splice(i, 1);
+            continue;
+          }
+
+          const t = b.ageMs / b.lifeMs;
+          const fadeIn = clamp(t / 0.16, 0, 1);
+          const fadeOut = 1 - Math.pow(clamp((t - 0.52) / 0.48, 0, 1), 1.4);
+          const alpha = b.maxAlpha * fadeIn * fadeOut;
+          if (alpha <= 0.005) continue;
+
+          b.y += b.vy * dtSec;
+          const drawX = b.x + Math.sin(b.phase + t * Math.PI * b.swayFreq) * b.swayAmp * (0.4 + t * 0.6);
+
+          ctx.beginPath();
+          ctx.arc(drawX, b.y, b.radius, 0, Math.PI * 2);
+          ctx.fillStyle = b.tintAqua
+            ? `rgba(196, 240, 248, ${(alpha * (isDark ? 0.36 : 0.48)).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(alpha * (isDark ? 0.32 : 0.46)).toFixed(3)})`;
+          ctx.fill();
+
+          ctx.lineWidth = b.radius >= 5 ? 1.15 : 0.85;
+          ctx.strokeStyle = b.tintAqua
+            ? `rgba(214, 247, 252, ${clamp(alpha * 1.25, 0, 0.82).toFixed(3)})`
+            : `rgba(255, 255, 255, ${clamp(alpha * 1.3, 0, 0.86).toFixed(3)})`;
+          ctx.stroke();
+
+          if (b.radius >= 3.5) {
+            ctx.beginPath();
+            ctx.arc(
+              drawX - b.radius * 0.34,
+              b.y - b.radius * 0.34,
+              Math.max(0.9, b.radius * 0.22),
+              0,
+              Math.PI * 2,
+            );
+            ctx.fillStyle = `rgba(255, 255, 255, ${clamp(alpha * 1.45, 0, 0.9).toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+
+        // Update & draw Edge Scroll Foam (strictly clamped within left/right edge bands)
+        const edgeMax =
+          viewportWidth < OCEAN_CONFIG.mobileBreakpointPx
+            ? OCEAN_CONFIG.foamEdgeMobilePx
+            : OCEAN_CONFIG.foamEdgeDesktopPx;
+
+        for (let i = foam.length - 1; i >= 0; i--) {
+          const p = foam[i];
+          p.ageMs += dtMs;
+          if (p.ageMs >= p.lifeMs || p.y < -10 || p.y > viewportHeight + 10) {
+            foam.splice(i, 1);
+            continue;
+          }
+
+          const t = p.ageMs / p.lifeMs;
+          const fadeIn = clamp(t / 0.14, 0, 1);
+          const fadeOut = 1 - t * t;
+          const alpha = p.maxAlpha * fadeIn * fadeOut;
+          if (alpha <= 0.005) continue;
+
+          p.y += p.vy * dtSec;
+          p.vy *= Math.pow(0.24, dtSec); // smooth water drag as scrolling stops
+
+          const onRight = p.x > viewportWidth * 0.5;
+          const minX = onRight ? viewportWidth - edgeMax + p.radius : p.radius;
+          const maxX = onRight ? viewportWidth - p.radius : edgeWidthSafe(edgeMax, p.radius);
+          p.x = clamp(p.x + p.vx * dtSec, minX, Math.max(minX, maxX));
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.tintAqua
+            ? `rgba(198, 241, 248, ${(alpha * (isDark ? 0.72 : 0.85)).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(alpha * (isDark ? 0.78 : 0.9)).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      if (!isAutoScrolling && bubbles.length === 0) {
+        syncDivingAttr(false);
+      }
+
+      if (isAutoScrolling || bubbles.length > 0 || foam.length > 0) {
+        syncLoopAttr(true);
+        rafId = window.requestAnimationFrame(drawFrame);
+      } else {
+        clearCanvasAndStop();
+      }
+    };
+
+    const edgeWidthSafe = (edgeMax: number, radius: number): number =>
+      Math.max(radius, edgeMax - radius);
+
+    const ensureLoop = (): void => {
+      if (rafId || document.hidden || motionQuery.matches) return;
+      if (!isAutoScrolling && bubbles.length === 0 && foam.length === 0) return;
+      lastFrameTime = 0;
+      syncLoopAttr(true);
+      rafId = window.requestAnimationFrame(drawFrame);
+    };
+
+    const triggerDive = (): void => {
+      // Reduced motion: no bubbles, no foam, no auto-scroll; gentle color shift only
+      if (motionQuery.matches) {
+        reducedClickBoost = OCEAN_CONFIG.reducedMotionClickBoost;
+        applyDepthVariables(true);
+        return;
+      }
+
+      // Prevent overlapping / stacked effects while auto-scrolling or dive bubbles remain active
+      if (isAutoScrolling || bubbles.length > 0) {
+        return;
+      }
+
+      const introEl = document.getElementById('intro');
+      const targetSection = introEl
+        ? resolveDiveTargetSection(introEl)
+        : document.getElementById('about');
+      const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+
+      syncDivingAttr(true);
+      spawnDiveBubbles();
+
+      if (targetSection) {
+        const rawTarget = targetSection.getBoundingClientRect().top + window.scrollY;
+        const clampedTarget = clamp(Math.round(rawTarget), 0, maxScroll);
+
+        if (Math.abs(clampedTarget - window.scrollY) > 4) {
+          isAutoScrolling = true;
+          diveStartTime = performance.now();
+          diveStartScrollY = window.scrollY;
+          diveTargetScrollY = clampedTarget;
+          expectedProgrammaticY = Math.round(diveStartScrollY);
+          prevProgrammaticY = expectedProgrammaticY;
+        }
+      }
+
+      ensureLoop();
+    };
+
+    const onScroll = (): void => {
+      const currentY = window.scrollY;
+      const deltaY = currentY - lastScrollY;
+      lastScrollY = currentY;
+
+      // Detect external scrollbar drag while auto-scrolling
+      if (isAutoScrolling) {
+        const diffCur = Math.abs(currentY - expectedProgrammaticY);
+        const diffPrev = Math.abs(currentY - prevProgrammaticY);
+        if (diffCur > 14 && diffPrev > 14) {
+          stopAutoScroll();
+        }
+      }
+
+      applyDepthVariables();
+      if (Math.abs(deltaY) >= 1.5) {
+        spawnScrollFoam(deltaY);
+      }
+    };
+
+    const onUserScrollIntent = (): void => {
+      if (isAutoScrolling) {
+        stopAutoScroll();
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!isAutoScrolling) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-dive-trigger]')) return;
+      // Clicking scrollbar or anywhere outside dive button stops auto-scroll if near scrollbar
+      if (event.clientX >= docEl.clientWidth - 20) {
+        stopAutoScroll();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      const target = event.target instanceof Element ? event.target : null;
+      const diveTrigger = target?.closest<HTMLElement>('[data-dive-trigger]');
+
+      // Allow Space key (as well as native Enter) to activate the Dive anchor/button
+      if (diveTrigger && (event.key === ' ' || event.key === 'Spacebar')) {
+        event.preventDefault();
+        triggerDive();
+        return;
+      }
+
+      if (!isAutoScrolling) return;
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'PageDown' ||
+        event.key === 'PageUp' ||
+        event.key === 'Home' ||
+        event.key === 'End' ||
+        (event.key === ' ' && !target?.closest('button, a, input, textarea, select'))
+      ) {
+        stopAutoScroll();
+      }
+    };
+
+    const onDocumentClick = (event: MouseEvent): void => {
+      const target = event.target instanceof Element ? event.target : null;
+      const diveTrigger = target?.closest<HTMLElement>('[data-dive-trigger]');
+      if (!diveTrigger) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      triggerDive();
+    };
+
+    const onVisibilityChange = (): void => {
+      if (document.hidden) {
+        stopAutoScroll();
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        lastFrameTime = 0;
+        syncLoopAttr(false);
+      } else if (bubbles.length > 0 || foam.length > 0) {
+        ensureLoop();
+      }
+    };
+
+    const onResize = (): void => {
+      resizeCanvas();
+      applyDepthVariables(true);
+    };
+
+    const onMotionChange = (): void => {
+      if (motionQuery.matches) {
+        stopAutoScroll();
+        bubbles.length = 0;
+        foam.length = 0;
+        clearCanvasAndStop();
+      } else {
+        reducedClickBoost = 0;
+      }
+      applyDepthVariables(true);
+    };
+
+    // Observe theme switches on <html class="dark"> so ocean colors update immediately
+    const themeObserver = new MutationObserver(() => {
+      applyDepthVariables(true);
+    });
+    themeObserver.observe(docEl, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+    resizeCanvas();
+    lastScrollY = window.scrollY;
+    applyDepthVariables(true);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    window.addEventListener('touchstart', onUserScrollIntent, { passive: true });
+    window.addEventListener('touchmove', onUserScrollIntent, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('click', onDocumentClick, true);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionQuery.addEventListener('change', onMotionChange);
+
+    win.__pmphucOceanDebug = (): OceanDebugSnapshot => {
+      const edgeMax =
+        viewportWidth < OCEAN_CONFIG.mobileBreakpointPx
+          ? OCEAN_CONFIG.foamEdgeMobilePx
+          : OCEAN_CONFIG.foamEdgeDesktopPx;
+      const foamBoundsOk = foam.every(
+        (p) =>
+          (p.x - p.radius >= -0.5 && p.x + p.radius <= edgeMax + 0.5) ||
+          (p.x - p.radius >= viewportWidth - edgeMax - 0.5 &&
+            p.x + p.radius <= viewportWidth + 0.5),
+      );
+      return {
+        depth: appliedDepth,
+        rawDepth,
+        bubbleCount: bubbles.length,
+        foamCount: foam.length,
+        rafActive: rafId !== 0,
+        autoScrolling: isAutoScrolling,
+        dpr: currentDpr,
+        viewportWidth,
+        foamBoundsOk,
+      };
+    };
+
+    win.__pmphucOceanCleanup = () => {
+      stopAutoScroll();
+      bubbles.length = 0;
+      foam.length = 0;
+      clearCanvasAndStop();
+      themeObserver.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', onUserScrollIntent);
+      window.removeEventListener('touchstart', onUserScrollIntent);
+      window.removeEventListener('touchmove', onUserScrollIntent);
+      window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('click', onDocumentClick, true);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      motionQuery.removeEventListener('change', onMotionChange);
+      rootEl.dataset.oceanBound = 'false';
+      win.__pmphucOceanDebug = undefined;
+    };
+  };
+
+  const win = window as OceanWindow;
+  if (!win.__pmphucOceanSwapBound) {
+    win.__pmphucOceanSwapBound = true;
+    document.addEventListener('astro:page-load', initOceanAtmosphere);
+    document.addEventListener('astro:after-swap', initOceanAtmosphere);
+    document.addEventListener('astro:before-swap', () => {
+      win.__pmphucOceanCleanup?.();
+      win.__pmphucOceanCleanup = undefined;
+    });
+  }
+  initOceanAtmosphere();
+</script>

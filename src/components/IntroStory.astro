@@ -21,13 +21,15 @@ const factIcons = [
   data-intro-ready="false"
   data-intro-visible="false"
   aria-labelledby="intro-heading"
-  class="intro-stage relative isolate w-full overflow-hidden py-20 sm:py-24 lg:py-28"
+  class="intro-stage relative isolate min-h-[100svh] w-full py-20 sm:py-24 lg:py-28"
 >
-  <!-- Ambient topographic contour drift (paused for reduced motion) -->
-  <div aria-hidden="true" class="about-topo about-topo-a pointer-events-none absolute -inset-[14%] z-0"></div>
-  <div aria-hidden="true" class="about-topo about-topo-b pointer-events-none absolute -inset-[14%] z-0"></div>
-  <!-- Warm afterglow carried over from the hero sunset -->
-  <div aria-hidden="true" class="intro-glow pointer-events-none absolute inset-x-0 top-0 z-0 h-72"></div>
+  <!-- Full-bleed ocean surface light & contour drift (100% width, >=100svh, soft bottom fade, no cut edges) -->
+  <div aria-hidden="true" class="intro-water-canvas pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div class="intro-surface-sheen pointer-events-none absolute inset-0"></div>
+    <div class="about-topo about-topo-a pointer-events-none absolute -inset-[14%]"></div>
+    <div class="about-topo about-topo-b pointer-events-none absolute -inset-[14%]"></div>
+    <div class="intro-glow pointer-events-none absolute inset-x-0 top-0 h-[62%]"></div>
+  </div>
 
   <div class="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-3xl text-center">
@@ -42,7 +44,7 @@ const factIcons = [
       >
         {intro.headingLead}{' '}
         <span
-          class="bg-gradient-to-r from-[#1B6B78] via-[#498c96] to-[#2c8c85] bg-clip-text text-transparent dark:from-[#cbeff0] dark:via-[#76c2bd] dark:to-[#a2e0d7]"
+          class="ocean-highlight-text bg-gradient-to-r from-[#1B6B78] via-[#498c96] to-[#2c8c85] bg-clip-text text-transparent dark:from-[#cbeff0] dark:via-[#76c2bd] dark:to-[#a2e0d7]"
         >
           {intro.headingHighlight}
         </span>
@@ -97,6 +99,7 @@ const factIcons = [
         <a
           href={intro.primaryCtaHref}
           data-testid="intro-primary-cta"
+          data-dive-trigger
           class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg shadow-[0_8px_22px_rgba(27,107,120,0.24)] transition-colors duration-200 hover:bg-accent-hover dark:shadow-[0_8px_24px_rgba(118,194,189,0.2)]"
         >
           <span>{intro.primaryCtaLabel}</span>

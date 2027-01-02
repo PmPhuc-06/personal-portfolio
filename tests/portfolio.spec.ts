@@ -668,3 +668,302 @@ test('TASK-006 3D folder cards drive showcase tabs with full ARIA, touch targets
   await expect(tabProjects).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#panel-projects')).toBeVisible();
 });
+
+test('Ocean #intro spans 100% width and >=100svh with bottom fade, Click-to-Dive, and 375px/1440px checks', async ({ page }) => {
+  for (const viewport of [
+    { width: 375, height: 812, minBubbles: 12, maxBubbles: 20, edgePx: 12 },
+    { width: 1440, height: 900, minBubbles: 25, maxBubbles: 40, edgePx: 48 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+    await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+    await page.goto('/#intro');
+
+    const intro = page.getByTestId('intro-section');
+    await expect(intro).toBeVisible();
+    const introBox = await intro.boundingBox();
+    expect(introBox).not.toBeNull();
+    expect(introBox!.width).toBe(viewport.width);
+    expect(introBox!.height).toBeGreaterThanOrEqual(viewport.height - 1);
+
+    // No horizontal scroll and effect layers have pointer-events: none & soft bottom fade
+    const layoutCheck = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-ocean-root]')!;
+      const vignette = document.querySelector<HTMLElement>('.ocean-vignette')!;
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-ocean-canvas]')!;
+      const introWater = document.querySelector<HTMLElement>('.intro-water-canvas')!;
+      const card = document.querySelector<HTMLElement>('.glass-card')!;
+      const flap = document.querySelector<HTMLElement>('.folder-flap')!;
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        rootPE: getComputedStyle(root).pointerEvents,
+        vignettePE: getComputedStyle(vignette).pointerEvents,
+        canvasPE: getComputedStyle(canvas).pointerEvents,
+        introWaterPE: getComputedStyle(introWater).pointerEvents,
+        introMask: getComputedStyle(introWater).maskImage,
+        cardTransition: getComputedStyle(card).transitionProperty,
+        flapTransition: getComputedStyle(flap).transitionProperty,
+      };
+    });
+
+    expect(layoutCheck.scrollWidth).toBeLessThanOrEqual(layoutCheck.clientWidth);
+    expect(layoutCheck.rootPE).toBe('none');
+    expect(layoutCheck.vignettePE).toBe('none');
+    expect(layoutCheck.canvasPE).toBe('none');
+    expect(layoutCheck.introWaterPE).toBe('none');
+    expect(layoutCheck.introMask).toContain('linear-gradient');
+    expect(layoutCheck.cardTransition).not.toContain('box-shadow');
+    expect(layoutCheck.flapTransition).not.toContain('box-shadow');
+
+    // Scroll right to #intro top (surface water)
+    await page.evaluate(() => {
+      const el = document.getElementById('intro')!;
+      window.scrollTo({ top: el.offsetTop, behavior: 'instant' });
+    });
+    await page.waitForTimeout(80);
+
+    const surfaceBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(surfaceBg).toBe('rgb(237, 247, 250)');
+
+    // Click-to-Dive button is clickable (not blocked by canvas/vignette) and rapid spam clicks do not stack
+    const diveBtn = page.getByTestId('intro-primary-cta');
+    await diveBtn.click();
+    await diveBtn.click({ force: true });
+    await diveBtn.click({ force: true });
+
+    const snapDuringDive = await page.evaluate(() => (window as any).__pmphucOceanDebug());
+    expect(snapDuringDive.bubbleCount).toBeGreaterThanOrEqual(viewport.minBubbles);
+    expect(snapDuringDive.bubbleCount).toBeLessThanOrEqual(viewport.maxBubbles);
+    expect(snapDuringDive.autoScrolling).toBe(true);
+    expect(snapDuringDive.rafActive).toBe(true);
+    expect(snapDuringDive.dpr).toBeLessThanOrEqual(2);
+
+    // Wait ~2.15s for smooth scroll to #about and color deepening
+    await page.waitForTimeout(2150);
+    const afterScroll = await page.evaluate(() => {
+      const about = document.getElementById('about')!;
+      return {
+        aboutTop: Math.abs(about.getBoundingClientRect().top),
+        bg: getComputedStyle(document.body).backgroundColor,
+        debug: (window as any).__pmphucOceanDebug(),
+      };
+    });
+    expect(afterScroll.aboutTop).toBeLessThan(20);
+    expect(afterScroll.bg).not.toBe('rgb(237, 247, 250)');
+    expect(afterScroll.debug.depth).toBeGreaterThan(0.7);
+
+    // Wait for remaining bubbles & foam to dissolve and rAF loop to stop completely
+    await expect
+      .poll(async () => page.evaluate(() => (window as any).__pmphucOceanDebug().rafActive), {
+        timeout: 2500,
+      })
+      .toBe(false);
+    const idleSnap = await page.evaluate(() => (window as any).__pmphucOceanDebug());
+    expect(idleSnap.bubbleCount).toBe(0);
+    expect(idleSnap.foamCount).toBe(0);
+
+    // Scroll back to top -> returns to surface water
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect
+      .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+      .toBe('rgb(237, 247, 250)');
+  }
+});
+
+test('Ocean edge foam bounds, 60-particle cap, 1s decay, keyboard dive, user-scroll cancel, and reduced-motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+  await page.goto('/');
+
+  // Rapid scrolling spawns edge foam capped at <= 60 and strictly within edge bands (<= 48px desktop)
+  await page.evaluate(() => {
+    for (let y = 120; y <= 2600; y += 180) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
+    }
+  });
+
+  const foamSnap = await page.evaluate(() => (window as any).__pmphucOceanDebug());
+  expect(foamSnap.foamCount).toBeGreaterThan(0);
+  expect(foamSnap.foamCount).toBeLessThanOrEqual(60);
+  expect(foamSnap.foamBoundsOk).toBe(true);
+
+  // Dissolves within ~1.1s after scroll stops and halts rAF
+  await page.waitForTimeout(1150);
+  const afterFoam = await page.evaluate(() => (window as any).__pmphucOceanDebug());
+  expect(afterFoam.foamCount).toBe(0);
+  expect(afterFoam.rafActive).toBe(false);
+
+  // Mobile 375px edge foam stays strictly within <= 12px edges
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    for (let y = 140; y <= 1400; y += 220) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      window.dispatchEvent(new Event('scroll'));
+    }
+  });
+  const mobileFoam = await page.evaluate(() => (window as any).__pmphucOceanDebug());
+  expect(mobileFoam.foamCount).toBeGreaterThan(0);
+  expect(mobileFoam.foamCount).toBeLessThanOrEqual(60);
+  expect(mobileFoam.foamBoundsOk).toBe(true);
+  await page.waitForTimeout(1150);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // Keyboard activation (Space) starts dive, and user wheel immediately stops auto-scroll
+  await page.evaluate(() => {
+    const intro = document.getElementById('intro')!;
+    window.scrollTo({ top: intro.offsetTop, behavior: 'instant' });
+  });
+  await page.waitForTimeout(80);
+  const diveBtn = page.getByTestId('intro-primary-cta');
+  await diveBtn.focus();
+  await page.keyboard.press('Space');
+  await expect
+    .poll(async () => page.evaluate(() => (window as any).__pmphucOceanDebug().autoScrolling))
+    .toBe(true);
+
+  await page.mouse.wheel(0, -120);
+  await expect
+    .poll(async () => page.evaluate(() => (window as any).__pmphucOceanDebug().autoScrolling))
+    .toBe(false);
+
+  // Reduced motion: no bubbles, no foam, no auto-scroll; gentle color change only
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    const intro = document.getElementById('intro')!;
+    window.scrollTo({ top: intro.offsetTop, behavior: 'instant' });
+  });
+  await page.waitForTimeout(80);
+  const yBefore = await page.evaluate(() => window.scrollY);
+  const bgBefore = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  await diveBtn.click();
+  await page.waitForTimeout(250);
+  const reducedCheck = await page.evaluate(() => ({
+    y: window.scrollY,
+    bg: getComputedStyle(document.body).backgroundColor,
+    debug: (window as any).__pmphucOceanDebug(),
+  }));
+  expect(reducedCheck.y).toBe(yBefore);
+  expect(reducedCheck.bg).not.toBe(bgBefore);
+  expect(reducedCheck.debug.bubbleCount).toBe(0);
+  expect(reducedCheck.debug.foamCount).toBe(0);
+  expect(reducedCheck.debug.rafActive).toBe(false);
+});
+
+test('Ocean WCAG AA text contrast holds across all scroll depths in light and dark themes', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
+    await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+    await page.goto('/');
+
+    const maxScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    const introTop = await page.evaluate(() => document.getElementById('intro')!.offsetTop);
+
+    for (const y of [introTop, Math.round((introTop + maxScroll) / 2), maxScroll]) {
+      await page.evaluate((scrollPos) => {
+        window.scrollTo({ top: scrollPos, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+      }, y);
+      await page.waitForTimeout(60);
+
+      const failures = await page.evaluate(() => {
+        const parseRgba = (str: string): [number, number, number, number] => {
+          const m = str.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+          if (!m) return [0, 0, 0, 0];
+          return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+        };
+        const blend = (
+          fg: [number, number, number, number],
+          bg: [number, number, number],
+        ): [number, number, number] => {
+          const a = fg[3];
+          return [
+            fg[0] * a + bg[0] * (1 - a),
+            fg[1] * a + bg[1] * (1 - a),
+            fg[2] * a + bg[2] * (1 - a),
+          ];
+        };
+        const luminance = ([r, g, b]: [number, number, number]): number => {
+          const chan = (v: number) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b);
+        };
+        const contrast = (c1: [number, number, number], c2: [number, number, number]) => {
+          const l1 = luminance(c1);
+          const l2 = luminance(c2);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        };
+
+        const bodyBg = parseRgba(getComputedStyle(document.body).backgroundColor);
+        let baseBg: [number, number, number] = [bodyBg[0], bodyBg[1], bodyBg[2]];
+
+        const resolveBg = (el: HTMLElement): [number, number, number] => {
+          const chain: [number, number, number, number][] = [];
+          let cur: HTMLElement | null = el;
+          while (cur && cur !== document.body) {
+            const rgba = parseRgba(getComputedStyle(cur).backgroundColor);
+            if (rgba[3] > 0) chain.unshift(rgba);
+            cur = cur.parentElement;
+          }
+          let acc = baseBg;
+          for (const layer of chain) {
+            acc = blend(layer, acc);
+          }
+          return acc;
+        };
+
+        const selectors = [
+          '#intro-heading',
+          '#intro p',
+          '#about-heading',
+          '#about h3',
+          '#about p',
+          '#explore-heading',
+          '#showcase-heading',
+          '#contact-heading',
+          'footer p',
+        ];
+        const bad: { text: string; ratio: number; minRequired: number }[] = [];
+
+        for (const sel of selectors) {
+          for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
+            const style = getComputedStyle(el);
+            if (style.display === 'none' || style.visibility === 'hidden' || el.closest('[hidden]')) {
+              continue;
+            }
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > window.innerHeight || rect.height === 0) continue;
+
+            const fgRgba = parseRgba(style.color);
+            if (fgRgba[3] === 0) continue; // gradient bg-clip: text span child
+            const bg = resolveBg(el);
+            const fg = blend(fgRgba, bg);
+            const ratio = contrast(fg, bg);
+            const fontSize = parseFloat(style.fontSize);
+            const weight = parseInt(style.fontWeight, 10) || 400;
+            const isLarge = fontSize >= 24 || (fontSize >= 18.66 && weight >= 700);
+            const minRequired = isLarge ? 3.0 : 4.5;
+            if (ratio < minRequired) {
+              bad.push({
+                text: (el.textContent || '').trim().slice(0, 40),
+                ratio: Number(ratio.toFixed(2)),
+                minRequired,
+              });
+            }
+          }
+        }
+        return bad;
+      });
+
+      expect(failures, `theme=${theme} scrollY=${y}`).toEqual([]);
+    }
+  }
+});

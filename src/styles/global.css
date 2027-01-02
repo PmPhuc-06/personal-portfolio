@@ -62,16 +62,25 @@
 
 :root {
   color-scheme: light dark;
-  --bg-primary: #EDF7FA;
+  --ocean-depth: 0;
+  --ocean-bg: #EDF7FA;
+  --ocean-vignette-opacity: 0.14;
+  --ocean-ink-primary: #0F172A;
+  --ocean-ink-secondary: #3D4F63;
+  --ocean-ink-accent: #145A66;
+  --ocean-grad-from: #1B6B78;
+  --ocean-grad-via: #2E7680;
+  --ocean-grad-to: #22746E;
+  --bg-primary: var(--ocean-bg);
   --bg-surface: #FFFFFF;
   --bg-muted: #CBEFF0;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --text-primary: var(--ocean-ink-primary);
+  --text-secondary: var(--ocean-ink-secondary);
   --border-subtle: rgba(73, 140, 150, 0.24);
   --accent: #1B6B78;
   --accent-hover: #14545F;
   --accent-fg: #FFFFFF;
-  --accent-blue: #18626E;
+  --accent-blue: var(--ocean-ink-accent);
   --accent-blue-fg: #FFFFFF;
   --topo-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23498c96' stroke-width='1' stroke-opacity='0.09'%3E%3Cpath d='M0 56c48-22 92 26 144 4s112-36 176 0'/%3E%3Cpath d='M0 118c64-28 108 32 168 6s96-30 152 0'/%3E%3Cpath d='M0 184c52 24 114-26 172-4s98 30 148 0'/%3E%3Cpath d='M0 248c58-20 112 24 166 6s102-26 154-6'/%3E%3Cellipse cx='236' cy='102' rx='56' ry='26'/%3E%3Cellipse cx='88' cy='218' rx='62' ry='28'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -82,17 +91,19 @@
 
 .dark {
   color-scheme: dark;
-  --bg-primary: #09090B;
+  --ocean-bg: #09090B;
+  --ocean-vignette-opacity: 0.28;
+  --bg-primary: var(--ocean-bg);
   --bg-surface: #121215;
   --bg-muted: #18181B;
-  --text-primary: #FAFAFA;
-  --text-secondary: #A1A1AA;
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-primary: #F4FBFC;
+  --text-secondary: #B8D0D8;
+  --border-subtle: rgba(255, 255, 255, 0.12);
   --accent: #76C2BD;
   --accent-hover: #A2E0D7;
-  --accent-fg: #09090B;
-  --accent-blue: #76C2BD;
-  --accent-blue-fg: #09090B;
+  --accent-fg: #06141C;
+  --accent-blue: #82D4CF;
+  --accent-blue-fg: #06141C;
   --topo-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%2376c2bd' stroke-width='1' stroke-opacity='0.06'%3E%3Cpath d='M0 56c48-22 92 26 144 4s112-36 176 0'/%3E%3Cpath d='M0 118c64-28 108 32 168 6s96-30 152 0'/%3E%3Cpath d='M0 184c52 24 114-26 172-4s98 30 148 0'/%3E%3Cpath d='M0 248c58-20 112 24 166 6s102-26 154-6'/%3E%3Cellipse cx='236' cy='102' rx='56' ry='26'/%3E%3Cellipse cx='88' cy='218' rx='62' ry='28'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -109,25 +120,25 @@
   body {
     min-height: 100dvh;
     font-weight: 500;
-    background-color: var(--bg-primary);
+    background-color: var(--ocean-bg);
     background-image:
-      radial-gradient(ellipse 70% 55% at 14% 12%, rgba(203, 239, 240, 0.85), transparent 70%),
-      radial-gradient(ellipse 58% 50% at 86% 18%, rgba(162, 224, 215, 0.62), transparent 72%),
-      radial-gradient(ellipse 48% 44% at 76% 58%, rgba(221, 214, 254, 0.34), transparent 74%);
+      radial-gradient(ellipse 84% 52% at 50% 0%, rgba(255, 255, 255, 0.34), transparent 72%),
+      radial-gradient(ellipse 68% 55% at 14% 18%, rgba(203, 239, 240, 0.36), transparent 72%),
+      radial-gradient(ellipse 62% 52% at 86% 22%, rgba(162, 224, 215, 0.3), transparent 74%);
     background-repeat: no-repeat;
-    background-size: 100% 760px;
+    background-attachment: fixed;
     color: var(--text-primary);
-    transition: background-color 200ms ease, color 200ms ease;
   }
 
   .dark body {
-    background-color: #09090B;
+    background-color: var(--ocean-bg);
     background-image:
-      radial-gradient(ellipse 62% 52% at 82% 14%, rgba(73, 140, 150, 0.18), transparent 70%),
-      radial-gradient(ellipse 54% 48% at 16% 32%, rgba(118, 194, 189, 0.09), transparent 72%),
+      radial-gradient(ellipse 82% 50% at 50% 0%, rgba(56, 152, 174, 0.16), transparent 72%),
+      radial-gradient(ellipse 60% 50% at 82% 18%, rgba(73, 140, 150, 0.14), transparent 72%),
       var(--topo-pattern);
     background-repeat: no-repeat, no-repeat, repeat;
-    background-size: 100% 760px, 100% 760px, 320px 320px;
+    background-size: 100% 100%, 100% 100%, 320px 320px;
+    background-attachment: fixed, fixed, scroll;
   }
 
   [id] {
@@ -166,27 +177,75 @@
 }
 
 .glass-card {
-  background-color: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(73, 140, 150, 0.22);
-  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
+  --text-primary: #0F172A;
+  --text-secondary: #3D4F63;
+  --accent-blue: #145A66;
+  background-color: rgba(250, 254, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 18px 42px -14px rgba(8, 42, 64, 0.15),
+    0 4px 14px -4px rgba(15, 23, 42, 0.06);
 }
 
 .dark .glass-card {
-  background-color: rgba(18, 18, 21, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --text-primary: #F4FBFC;
+  --text-secondary: #B8D0D8;
+  --accent-blue: #82D4CF;
+  background-color: rgba(11, 20, 29, 0.88);
+  border: 1px solid rgba(186, 234, 244, 0.14);
+  box-shadow:
+    0 22px 48px -14px rgba(0, 0, 0, 0.58),
+    0 6px 18px -6px rgba(3, 14, 24, 0.48);
 }
 
 @media (min-width: 768px) {
   .glass-card {
-    background-color: rgba(255, 255, 255, 0.84);
+    background-color: rgba(250, 254, 255, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
   .dark .glass-card {
-    background-color: rgba(18, 18, 21, 0.86);
+    background-color: rgba(11, 20, 29, 0.84);
   }
+}
+
+/* Soft viewport ocean vignette (GPU opacity only, no box-shadow animation) */
+.ocean-vignette {
+  opacity: var(--ocean-vignette-opacity, 0.16);
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 50%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(12, 66, 94, 0.34) 88%,
+    rgba(6, 38, 60, 0.62) 100%
+  );
+  will-change: opacity;
+}
+
+.dark .ocean-vignette {
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 50%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(3, 18, 32, 0.52) 86%,
+    rgba(1, 8, 16, 0.82) 100%
+  );
+}
+
+:root:not(.dark) .ocean-highlight-text,
+:root:not(.dark) .about-stage h3 + p > span:last-child {
+  background-image: linear-gradient(
+    90deg,
+    var(--ocean-grad-from),
+    var(--ocean-grad-via),
+    var(--ocean-grad-to)
+  );
+}
+
+:root:not(.dark) [data-showcase-tablist],
+:root:not(.dark) #mobile-menu {
+  --text-primary: #0F172A;
+  --text-secondary: #3D4F63;
+  --accent-blue: #145A66;
 }
 
 .topo-surface {
@@ -462,40 +521,76 @@
 
 /* ── TASK-008: Brief Intro Story (#intro) ───────────────────────── */
 .intro-stage {
-  background-color: #edf7fa;
-  background-image:
-    radial-gradient(ellipse 58% 46% at 88% 48%, rgba(73, 140, 150, 0.14), transparent 72%),
-    radial-gradient(ellipse 52% 44% at 8% 84%, rgba(73, 140, 150, 0.18), transparent 74%),
-    linear-gradient(180deg, #edf7fa 0%, #e8f5f7 55%, #edf7fa 100%);
+  background-color: var(--ocean-bg);
 }
 
 .dark .intro-stage {
-  background-color: #09090b;
-  background-image:
-    radial-gradient(ellipse 56% 46% at 86% 48%, rgba(73, 140, 150, 0.14), transparent 72%),
-    radial-gradient(ellipse 50% 44% at 10% 82%, rgba(118, 194, 189, 0.07), transparent 74%),
-    linear-gradient(180deg, #09090b 0%, #080f12 55%, #09090b 100%);
+  background-color: var(--ocean-bg);
 }
 
-/* Warm afterglow carried over from the hero sunset; masked so the top edge stays flat */
+/* Full-width ocean surface canopy: spans 100% width & >=100svh, fades softly at bottom edge */
+.intro-water-canvas {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 64%,
+    rgba(0, 0, 0, 0.48) 85%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 64%,
+    rgba(0, 0, 0, 0.48) 85%,
+    transparent 100%
+  );
+}
+
+.intro-surface-sheen {
+  background-image:
+    radial-gradient(ellipse 115% 68% at 50% 4%, rgba(255, 255, 255, 0.72), rgba(186, 236, 246, 0.34) 48%, transparent 82%),
+    radial-gradient(ellipse 76% 54% at 14% 38%, rgba(162, 224, 235, 0.36), transparent 74%),
+    radial-gradient(ellipse 76% 54% at 86% 42%, rgba(162, 224, 215, 0.32), transparent 74%);
+}
+
+.dark .intro-surface-sheen {
+  background-image:
+    radial-gradient(ellipse 115% 66% at 50% 4%, rgba(56, 158, 184, 0.24), rgba(24, 96, 120, 0.12) 50%, transparent 82%),
+    radial-gradient(ellipse 74% 52% at 14% 40%, rgba(73, 150, 168, 0.16), transparent 74%),
+    radial-gradient(ellipse 74% 52% at 86% 44%, rgba(118, 194, 189, 0.12), transparent 74%);
+}
+
+/* Soft water-surface horizon sheen across the full width; masked so edges never clip */
 .intro-glow {
-  background: radial-gradient(ellipse 64% 96% at 50% 0%, rgba(255, 190, 128, 0.34), rgba(255, 190, 128, 0) 72%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  background: radial-gradient(
+    ellipse 110% 95% at 50% 0%,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(176, 232, 244, 0.34) 42%,
+    rgba(176, 232, 244, 0) 82%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 66%, transparent 100%);
 }
 
 .dark .intro-glow {
-  background: radial-gradient(ellipse 64% 96% at 50% 0%, rgba(255, 156, 92, 0.16), rgba(255, 156, 92, 0) 72%);
+  background: radial-gradient(
+    ellipse 110% 95% at 50% 0%,
+    rgba(132, 216, 232, 0.18) 0%,
+    rgba(52, 138, 162, 0.1) 44%,
+    rgba(52, 138, 162, 0) 82%
+  );
 }
 
 .intro-chip {
-  border-color: rgba(73, 140, 150, 0.28);
-  background-color: rgba(255, 255, 255, 0.62);
+  --text-secondary: #2D4054;
+  border-color: rgba(73, 140, 150, 0.3);
+  background-color: rgba(250, 254, 255, 0.8);
 }
 
 .dark .intro-chip {
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.05);
+  --text-secondary: #B8D0D8;
+  border-color: rgba(186, 234, 244, 0.14);
+  background-color: rgba(12, 26, 36, 0.56);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -531,19 +626,17 @@
 
 /* ── TASK-007: Frameless 3-Column About Stage ──────────────────── */
 .about-stage {
-  background-color: #edf7fa;
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse 72% 56% at 84% 8%, rgba(73, 140, 150, 0.22), transparent 70%),
-    radial-gradient(ellipse 60% 62% at 10% 90%, rgba(73, 140, 150, 0.3), transparent 72%),
-    linear-gradient(180deg, #edf7fa 0%, #dff3f5 40%, #c2e9eb 76%, #edf7fa 100%);
+    radial-gradient(ellipse 72% 56% at 84% 12%, rgba(255, 255, 255, 0.22), transparent 72%),
+    radial-gradient(ellipse 60% 62% at 10% 88%, rgba(186, 236, 246, 0.2), transparent 74%);
 }
 
 .dark .about-stage {
-  background-color: #09090b;
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse 70% 56% at 82% 10%, rgba(73, 140, 150, 0.2), transparent 70%),
-    radial-gradient(ellipse 58% 60% at 12% 88%, rgba(118, 194, 189, 0.1), transparent 72%),
-    linear-gradient(180deg, #09090b 0%, #091013 46%, #0a1519 80%, #09090b 100%);
+    radial-gradient(ellipse 70% 56% at 82% 14%, rgba(56, 142, 164, 0.14), transparent 72%),
+    radial-gradient(ellipse 58% 60% at 12% 86%, rgba(118, 194, 189, 0.08), transparent 74%);
 }
 
 .about-topo {
@@ -600,29 +693,32 @@
 }
 
 .about-pill {
-  border-color: rgba(73, 140, 150, 0.26);
-  background-color: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  --text-primary: #0F172A;
+  border-color: rgba(255, 255, 255, 0.56);
+  background-color: rgba(250, 254, 255, 0.86);
+  box-shadow: 0 8px 22px -6px rgba(8, 42, 64, 0.12);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 
 .dark .about-pill {
-  border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.06);
+  --text-primary: #F4FBFC;
+  border-color: rgba(186, 234, 244, 0.14);
+  background-color: rgba(12, 26, 36, 0.62);
   box-shadow: none;
 }
 
 .about-secondary-cta,
 .about-toggle {
-  border-color: rgba(73, 140, 150, 0.32);
-  background-color: rgba(255, 255, 255, 0.78);
+  --text-primary: #0F172A;
+  border-color: rgba(73, 140, 150, 0.34);
+  background-color: rgba(250, 254, 255, 0.88);
   color: var(--text-primary);
 }
 
 .about-secondary-cta:hover,
 .about-toggle:hover {
-  background-color: rgba(203, 239, 240, 0.9);
+  background-color: rgba(224, 245, 248, 0.95);
 }
 
 .about-toggle-dot {
@@ -631,8 +727,9 @@
 
 .dark .about-secondary-cta,
 .dark .about-toggle {
-  border-color: rgba(255, 255, 255, 0.12);
-  background-color: rgba(255, 255, 255, 0.06);
+  --text-primary: #F4FBFC;
+  border-color: rgba(186, 234, 244, 0.16);
+  background-color: rgba(12, 26, 36, 0.62);
 }
 
 .dark .about-secondary-cta:hover,
@@ -760,8 +857,15 @@
 }
 
 .folder-flap {
+  --text-primary: #0F172A;
+  --text-secondary: #3D4F63;
   transform-origin: bottom center;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .folder-flap {
+  --text-primary: #F4FBFC;
+  --text-secondary: #B8D0D8;
 }
 
 .folder-sheet {
